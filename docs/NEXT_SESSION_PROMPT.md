@@ -1,6 +1,11 @@
-# 다음 세션 시작 프롬프트 (2026-08-28 갱신 · 마스터 레퍼런스 세트 스모크 시점)
+# 다음 세션 시작 프롬프트 (2026-12-15 갱신 · 배포 감사 조치·변형별 AI Fitting 반영 시점)
 
 > 새 세션 첫 메시지로 "docs/NEXT_SESSION_PROMPT.md 읽고 이어서 진행" 이라고 지시하세요.
+
+> 🟢 **현재 상태 (2026-12-15 확인)** — **`main = 14f1a27` = prod 배포 READY**(Vercel `dpl_uT9ysqXMEHnuSxyQxVogsfBTkTSf`, 2026-11-21). GitHub Actions CI(tsc·test·lint) main 최근 2회 **success**. 로컬 main = origin/main, 미커밋 변경 없음.
+> 8/29 이후 작업(배포 감사 조치·admin 보강·크레딧 RPC 잠금·변형별 AI Fitting·운영 알람·KST 고정·CI 복구)은 **§8** 에 정리. 남은 일은 **§4** 가 정본.
+> ⚠️ 이 문서 아래쪽 §2~§7 의 "main = e18d4d6" 서술은 2026-08-29 시점 기록이다. 현재 사실은 이 배너와 §2·§4·§8 을 따른다.
+> ⚠️ 루트의 `status.json` 은 2026-04 Sprint 0 기록으로 **갱신되지 않은 문서**다 — 상태 판단에 쓰지 말 것.
 
 > ✅ **P0 해소 (2026-08-28) — 이미지 생성 복구 완료**
 > 증상은 prod·preview 양쪽 Gemini 이미지 모델 429 `RESOURCE_EXHAUSTED / FreeTier limit: 0` 이었으나,
@@ -31,28 +36,34 @@
 1. **정본 경로에서 작업**: `/Users/yohan/Developer/claude/Fashion Product Manager/productcraft-ai` — ⚠️ `Documents/claude/...` 는 동기화된 중복본. **반드시 Developer/ 경로 사용.**
 2. 이 파일 + `docs/DETAIL_PAGE_ENGINE_PRD.md` 를 먼저 읽어 상태 파악.
 3. `CLAUDE.md`(→`AGENTS.md`): **Next.js 16 은 학습데이터와 다름** — Next 특정 코드 전 `node_modules/next/dist/docs/01-app/` 확인.
-4. `git branch -a && git log --oneline -6 && git status` 확인. 내가 만들지 않은 변경은 보존. (현재 브랜치는 `main` 하나뿐이며 정본이다)
+4. `git branch -a && git log --oneline -6 && git status` 확인. 내가 만들지 않은 변경은 보존. (`main` 이 정본. `feat/fitting-variants`·`fix/ci-router-mock`·`fix/history-hydration` 은 main 에 머지 완료된 잔여 브랜치 — 로컬·원격에 남아 있음, 삭제는 오너 확인 후)
 5. Supabase 생존 확인: `dig +short jspajtwnxnuvutekbhii.supabase.co @1.1.1.1` — 응답 없으면(NXDOMAIN) 무료 티어 pause 재발이니 오너에게 Restore 요청.
 
 ## 1. 레포·배포·검증 환경 (필수 사실 — 2026-07-17 재검증)
 - 레포: **`github.com/papascompany/Fashion-Product-manager`**. **git push → Vercel 자동 배포 정상.**
 - Vercel: project `prj_yckqBCyzuikioKvgHzJn1lMHWSwH`, team `team_dOpgsAqfLyl4qNlVgSiFVm6B`(slug `yohans-projects-de3234df`), prod alias `productcraft-ai.vercel.app`.
 - 스택: Next.js **16.2.9**(App Router, Turbopack) · React 19.2 · Vercel AI SDK v6 · Supabase · pnpm v10.33. AI: Claude(주)+Gemini. 이미지: Nano Banana 2 (`gemini-3.1-flash-image-preview`).
-- ⚠️ **로컬 node_modules 미설치 → 검증은 Vercel preview 빌드로**: 브랜치 push → Vercel MCP `list_deployments` 로 READY/ERROR 확인(ERROR면 `get_deployment_build_logs`). 의존성 추가 시 `pnpm install --lockfile-only` 후 lockfile 커밋(CI=--frozen-lockfile).
+- ✅ (2026-12-15 갱신) **로컬 `node_modules` 설치됨 · Node v26.13.1**(`engines.node = 26.x`, `packageManager = pnpm@10.33.4`). CI 와 같은 명령(`tsc --noEmit` · `test:run` · `lint`)을 로컬에서 돌릴 수 있다(2026-10-28 실행 기록: vitest 27/27).
+- **배포 경로는 Vercel Git Integration 단일 경로**(main push → Production, 브랜치/PR → Preview). `.github/workflows/deploy.yml` 은 이름과 달리 **CI 검증 전용**(배포 스텝 제거, 2026-08-30). 함수 리전 **icn1(서울)**, Skew Protection 12h, `vercel.json` cron 으로 `/api/health/db` 12시간마다 keep-alive(`CRON_SECRET` 설정 시 Bearer 검증).
+- (이전 기록) 백엔드 의존 동작은 Vercel preview 빌드로 런타임 검증: 브랜치 push → Vercel MCP `list_deployments` 로 READY/ERROR 확인(ERROR면 `get_deployment_build_logs`). 의존성 추가 시 `pnpm install --lockfile-only` 후 lockfile 커밋(CI=--frozen-lockfile).
 - ✅ **Vercel CLI 재인증 완료**(2026-07-17 확인: `vercel whoami`=papas-yohan). `vercel env pull` 사용 가능 — 스크래치 디렉터리에 `.vercel/project.json`(위 orgId/projectId) 만들고 pull. **받은 env 파일은 사용 후 즉시 삭제.**
 - ⚠️ **레포의 `.env.local` 은 ProductCraft 가 아님** — `aigvfqplnlzcyvacnien` 은 다른 앱(북에디터류) DB. 실제 값은 Vercel env 가 정본.
 - ⚠️ **연결된 Supabase MCP 조직에 ProductCraft 프로젝트 없음**(mystory/storige/bookmoa 만) → SQL/restore 는 MCP 불가, Admin API(서비스 키) 또는 오너 대시보드로.
 - ⚠️ **Supabase CLI 미연동** → 마이그레이션은 콘솔 SQL Editor 수동 적용.
 - Preview 는 **Vercel Deployment Protection** 활성 — 접근은 Vercel MCP `get_access_to_vercel_url` 로 `_vercel_share` 링크 발급 → 쿠키 교환(`_vercel_jwt`).
 - fashion-curation 톤 단일진실 2곳: `.claude/skills/fashion-curation-copy/SKILL.md` + `src/lib/prompts/fashion-curation-style.ts`.
-- 커밋 트레일러: 현재 활성 모델 기준(최근: `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`). 커밋/푸시는 요청 시에만(단, preview 빌드 검증 목적 push 는 이 문서가 정의한 절차로 허용).
+- 커밋 트레일러: 현재 활성 모델 기준(하드코딩하지 말 것 — 최근 커밋은 Opus 5.5 / Sonnet 5.5 트레일러). 커밋/푸시는 요청 시에만(단, preview 빌드 검증 목적 push 는 이 문서가 정의한 절차로 허용).
 
 ## 2. 브랜치 현황
-- **`main` = `e18d4d6`** — 감사 브랜치 + 상세페이지 엔진 Phase 1+2 + **마스터 레퍼런스 세트** + **provider cause 보존** 전부 반영, **prod 배포 완료·런타임 검증 완료**. 정본.
+- **`main` = `14f1a27`** (2026-12-15 확인) — 아래 `e18d4d6` 까지의 내용 + §8 의 8/30~11/21 작업 전부 반영, **prod 배포 READY**. 정본.
+- 머지 완료 잔여 브랜치(로컬·원격 존재): `feat/fitting-variants`(→`e7230a2`) · `fix/ci-router-mock`(→`253f790`) · `fix/history-hydration`(→`a5525f8`). 삭제는 오너 확인 후.
+- (2026-08-29 시점) **`main` = `e18d4d6`** — 감사 브랜치 + 상세페이지 엔진 Phase 1+2 + **마스터 레퍼런스 세트** + **provider cause 보존** 전부 반영, **prod 배포 완료·런타임 검증 완료**.
 - (삭제 완료) `feat/master-reference-set`·`fix/provider-error-cause` — main 머지 후 로컬·원격 삭제. 복구 필요 시 `git branch <name> 482f6a8` / `0d3146e`.
 - (삭제 완료) `audit-immediate-thisweek`·`feat/detail-page-engine` — main 에 머지 후 로컬·원격 삭제. 복구 필요 시 `git branch <name> e14a958` / `432628a`.
 
-**적용된 마이그레이션 (prod DB)**: 001~012(기존) + **013·014·015·016** + **017**(generations detail_page) + **018·019**(가드 수정). 다음 신규 마이그레이션은 **020부터**.
+**적용된 마이그레이션 (prod DB)**: 001~012(기존) + **013·014·015·016** + **017**(generations detail_page) + **018·019**(가드 수정) + **023**(크레딧 RPC 잠금 — 오너 적용, prod 9/9 검증) + **024**(is_admin banned 반영 — 오너 적용, prod 3/3 검증).
+- **적용 여부 미확인 (2026-12-15)**: **020**(shares token/revoked_at — 코드는 아직 미사용, 미적용이어도 공유 게이트는 기존 컬럼만 써서 동작) · **022**(마지막 활성 관리자 보호 트리거 — 미적용이면 admin 동시 상호 강등 TOCTOU 가 열려 있음) · **021**(c23fa28 에서 "불필요했다"고 판정 — 적용 불필요).
+- 레포의 마이그레이션 파일은 **024까지**. 다음 신규 마이그레이션은 **025부터**.
 
 ## 3. 완료된 내역 — 상세페이지 생성 엔진 (feat/detail-page-engine)
 목표: **1페이지 버티컬 상세페이지를 디자이너급 퀄리티로 자동 생성**. 설계 정본: `docs/DETAIL_PAGE_ENGINE_PRD.md`. 목업: `docs/mockups/detail-page-*.html`.
@@ -103,15 +114,20 @@
 3. 편집기 화면까지 가려면 `generations` 에 **naming·tagline·description(payload.description 문자열)** 이 있어야 복원된다(`analyze` 는 선택). 패널을 띄우려면 `payload.detailPageSections` 에 빈 `shotSlot` 이 있는 섹션(gallery/lookbook)을 포함.
 4. 정리: storage 객체 → thumbnails → generations → usage_events → ai_fittings → projects → auth 사용자 순으로 삭제.
 
-## 4. 예정 내역 (우선순위 순)
-1. **잔여 런타임 검증 1건** — **AI Fitting 실생성 1회**(모델 사진 필요 — 오너가 앱에서 1회 업로드하면 `shotVariant`·모델락·컷 세트 일관성까지 확인 가능). 패널 UI 클릭-스루는 2026-08-08 완료(§3 참조).
-2. ⚠️ **결제 오픈 전 필수** — `TOSS_SECRET_KEY`/`TOSS_CLIENT_KEY` 가 **모든 Vercel 환경에 미설정**이라 Toss webhook 핸들러는 현재 fail-closed(요청 거부)이며 스모크 불가. 015 RPC 레벨(멱등성·금액·취소)은 검증 완료. 결제 오픈 시 secret 설정 → 핸들러 스모크 필수.
+## 4. 예정 내역 (우선순위 순 — 2026-12-15 갱신)
+0. **마이그레이션 020·022 prod 적용 여부 확인** — 오너 대시보드 SQL Editor 에서 `select tgname from pg_trigger where tgrelid = 'public.user_profiles'::regclass;`(022 트리거 `user_profiles_last_admin_guard` 존재) · `select column_name from information_schema.columns where table_name='shares';`(020 의 token/revoked_at). 미적용이면 022 우선 적용(TOCTOU 차단) 후 §8 의 검증 방식으로 확인.
+1. **잔여 런타임 검증** — ① **AI Fitting 실생성 1회**(모델 사진 필요 — `shotVariant`·모델락·컷 세트 일관성) ② **변형별 다중 합성**(10/28, 프리뷰 로그인 화면 검증은 커밋에 기록 없음 — 변형 2개 이상·402 중단·ZIP 다운로드·상세설명 문단 사이 사진 배치) ③ **운영 알람 실제 발송**(`SLACK_ALERT_WEBHOOK_URL`·`RESEND_API_KEY`·`ALERT_EMAIL_FROM`·`ALERT_EMAIL_TO` 설정 후). 패널 UI 클릭-스루는 2026-08-08 완료(§3 참조).
+2. ⚠️ **결제 오픈 전 필수** — Toss 키(코드 기준 이름: **`TOSS_SECRET_KEY` · `NEXT_PUBLIC_TOSS_CLIENT_KEY`**, 8/30 정정)가 **모든 Vercel 환경에 미설정**(8/29 기록 기준, 이후 설정 기록 없음)이라 Toss webhook 핸들러는 fail-closed(요청 거부)이며 스모크 불가. 015 RPC 레벨(멱등성·금액·취소)은 검증 완료. `/api/payments/prepare` 는 8/30 `createAdminClient` 수정 전까지 **전 사용자 100% 실패** 상태였고 수정 후 200 확인. 결제 오픈 시 secret 설정 → prepare·webhook 스모크 필수. `credit_purchase` 이벤트는 webhook 이 userId 를 몰라 현재 dev 콘솔 전용(→ `apply_payment_event` 가 user_id 반환하면 DB 기록 전환 가능).
 3. **오너 결정 3건** — ① 크레딧 번들 단가(**동적 단가 반영 후 9컷 ≈ 9~13크레딧** — 재산정 필요) ② 세리프 라이선스(OFL Fraunces/Noto Serif KR vs 상용; 현재 system fallback) ③ 쿠팡 대표컷(1000×1000) 파이프·설명컷 기본값·테마 출시 우선순위·AI 고지 법무.
 4. **render-service VPS 실배포** (오너 또는 SSH 지시) — `render-service/README.md`: docker build/run(RENDER_TOKEN) → Vercel env 2개 등록. 미배포여도 클라이언트 폴백으로 무해.
-5. **Phase 2 심화** — 상품 마스터 레퍼런스 **세트**(정면+디테일+컬러칩 자동 파생, 현재는 원본 1장만 동봉), A컷 자동선별·카피↔이미지 페어링.
+5. **Phase 2 심화** — ~~상품 마스터 레퍼런스 세트~~(8/29 main 반영 완료), A컷 자동선별·카피↔이미지 페어링.
 6. **편집기 개선** — material 셀 인라인 편집(현 read-only).
 7. **Phase 3 백로그** — 공유 웹뷰 스크롤 리빌·키네틱 헤드라인, 컷 QC 대시보드(상품 보존율/컬러 매칭), 3D 프리뷰.
-8. **Supabase pause 재발 방지** (오너) — 무료 티어 유지 시 keep-alive 크론 또는 유료 전환 검토.
+8. **Supabase pause 재발 방지** — 8/30 `vercel.json` cron keep-alive(`/api/health/db`, 12시간) 추가로 코드 측 조치 완료. `CRON_SECRET` 설정 여부·cron 실행 로그는 미확인. 유료 전환은 오너 판단.
+9. **오너 잔여 조치(8/28 P0 배너)** — 노출 경고 Gemini 키(`...FgYM`) 회전 · Development env Sensitive 전환 · 옛 free-tier 키 폐기. 이후 처리 기록 없음.
+10. **남은 low 발견 (c23fa28 감사, 별건)** — 2026-12-15 코드 확인: `src/lib/supabase/server.ts` 에 `server-only` 가드 없음 · `select('*')` 1곳 잔존 · ai-fitting 이미지 URL fetch 의 DNS rebinding(SSRF) 방어 여부 미확인. (audit_log 결과 미검사·admin 영향 행 수·자기정지·마지막 admin 가드는 8/31 해소)
+11. **ai-fitting 응답 계약** — 결제/쿼터 실패 시 여전히 500(thumbnail 은 503 `BILLING_REQUIRED`). 맞출지 결정 필요(§7).
+12. **머지 완료 브랜치 3개 정리**(§2) · 루트 `status.json` 폐기 또는 갱신.
 
 > ✅ 정리 완료(2026-08-08): 머지된 두 브랜치 삭제(로컬·원격) · 스모크 픽스처 전부 삭제 · 결제 테스트 데이터 0행.
 
@@ -119,7 +135,13 @@
 - 병렬 서브에이전트 ~12 동시 → rate/session limit. **3~4 동시 배치**, 배치 간 sequential. Workflow resume 는 캐시 재생.
 - 파일 소유권 분리 + **정확한 공유 계약**(export 시그니처·필드명 verbatim) 명시 → 병렬 코드 함께 컴파일.
 - 돈/RLS/인증 코드는 **머지 전 적대검증 리뷰 필수**. 컷 생성 신기능은 기존 크레딧 경로 재사용으로 리스크 회피(이번 Phase 2 방식).
-- 마이그레이션 번호: **019까지 사용됨 — 새 마이그레이션은 020부터.**
+- 마이그레이션 번호: **024까지 사용됨 — 새 마이그레이션은 025부터.**
+- **Supabase 는 public 함수를 default privileges 로 anon·authenticated 에 역할별 자동 부여한다.** `REVOKE ... FROM PUBLIC` 으로는 anon 이 막히지 않는다 — 반드시 `REVOKE ... FROM anon` 을 명시(023 에서 anon 키만으로 크레딧 발행·소각이 가능했던 원인).
+- **`@supabase/ssr` 의 `createServerClient` 는 service_role 키를 줘도 쿠키 세션이 있으면 사용자 JWT 로 나간다.** admin 클라이언트는 `supabase-js createClient` + 세션 비활성화로 만든다(c23fa28). RLS 를 걷는 변경이므로 호출처가 스스로 행을 좁히는지 전수 확인.
+- **PostgREST 는 uuid 를 대문자·중괄호·하이픈 생략형도 같은 값으로 본다.** JS 문자열 비교(`targetId === admin.userId`)로 만든 가드는 대문자 UUID 로 우회된다 — `z.string().uuid()` 검증 + 소문자 정규화.
+- **019 컬럼가드 트리거는 에러 없이 `NEW := OLD` 로 되돌린다.** `error` 검사만으로는 저장 실패를 못 잡으니 RETURNING 값을 기대값과 비교(a704d1c).
+- **날짜 포맷은 `timeZone: 'Asia/Seoul'` 을 명시.** 서버(UTC)와 브라우저(KST) 문자열이 달라 하이드레이션 오류 #418 이 났다(0ecbaf9).
+- **CI 가 빨간 채로 오래 방치될 수 있다.** 2026-08-29 경부터 10-28 까지 main CI 가 router mock 불일치로 계속 실패했다. 머지 전 `gh run list -L 5` 로 main CI 상태부터 확인.
 - "빌드 READY" ≠ 런타임 정상 — 백엔드 의존 기능은 반드시 런타임 스모크까지. (P0 를 놓친 원인)
 - **"마이그레이션이 적용됐는가"가 아니라 "가드가 실제로 막는가"를 공격해봐야 한다.** 013 은 적용된 뒤에도 가드가 no-op 이었다(`security definer` → `current_user` 가 항상 소유자). 보안 수정은 반드시 **공격 시나리오 재현**으로 검증할 것.
 - 보안 가드는 **양방향 쌍으로** 검증한다 — "막아야 할 것이 막히는가" + "통과해야 할 것이 통과하는가"(WHK-01: 가드가 정당한 크레딧 차감까지 되돌리면 전 서비스 무료화).
@@ -132,7 +154,9 @@
 
 ---
 
-## 6. 🔵 진행 중 — 마스터 레퍼런스 세트 자동 파생 (Phase 2 심화)
+## 6. ✅ 머지 완료 (2026-08-29, `c8bb91b`) — 마스터 레퍼런스 세트 자동 파생 (Phase 2 심화)
+
+> 아래 "main 미머지" 서술은 작업 당시 기록이다. main 머지·prod 런타임 스모크 완료는 상단 2026-08-28 배너 참조.
 
 **브랜치 `feat/master-reference-set` = `9761b1a`** (main 미머지). **preview 빌드 READY 확인됨**(38s, `productcraft-pwxox9vha`).
 
@@ -200,4 +224,23 @@ API 레벨은 §3 "E2E 재실행 레시피", UI 레벨은 같은 절의 쿠키 �
 
 ---
 
-마지막 상태: **`main = e18d4d6`, prod 배포 READY·런타임 검증 완료.** 대기 중인 브랜치 없음. 남은 오너 조치는 상단 P0 배너의 잔여 3건(노출 키 회전 · Development env Sensitive 전환 · 옛 free-tier 키 폐기).
+(2026-08-29 시점 상태: `main = e18d4d6`, prod 배포 READY·런타임 검증 완료.)
+
+---
+
+## 8. ✅ 2026-08-30 ~ 11-21 완료 내역 (전부 main 반영·prod 배포)
+
+| 날짜 | 머지/커밋 | 내용 | 검증 기록 |
+|---|---|---|---|
+| 08-30 | `70ba39a` (fix/deploy-audit-remediation) | 배포 감사 이슈 1~7: 공유 페이지 인가 구멍 차단(shares 기록 게이트 + noindex) · share-sheet 가 공유 기록 먼저 등록 · robots/proxy 크롤러 제어 · Node 라우트 `maxDuration` · detail-page 라우트 원시 제어문자 이스케이프 · admin 통계 실패 표시 · keep-alive cron · deploy.yml → CI 전용 · 함수 리전 icn1 · Skew Protection. 마이그레이션 020·021 추가 | preview `productcraft-h7q53fxbr` 런타임, 리뷰어 2인 적대검증 NO-GO → 해소 |
+| 08-30 | `c23fa28` (fix/admin-client-service-role) | `createAdminClient` 가 로그인 쿠키가 있으면 사용자 권한으로 동작하던 결함 수정. 복구: /admin 통계, `/api/payments/prepare`(500→200), admin 크레딧 조정, ai-fitting 프로필 저장 | prod 실측, 호출처 25개 감사(vulnerable 0) |
+| 08-31 | `9e88218` (fix/admin-lockout-and-audit) | 관리자 자기정지 차단 + 대문자 UUID 우회 폐쇄 · `logAdminAction` 실패를 `auditWarning` 으로 표시 · 영향 행 0 이면 404 | preview `productcraft-lic3e10dm` 양방향 8케이스 |
+| 08-31 | `8b6d12f` (feat/last-admin-trigger) | 마이그레이션 022 — 마지막 활성 관리자 보호 트리거(advisory lock 직렬화), 라우트 409 `LAST_ADMIN_PROTECTED` | 로컬 PostgreSQL 15.16 경합 재현·음성 대조군. **prod 적용 기록 없음** |
+| 09-02 | `93bd7ef` | ai-fitting `last_model_image_url` 저장을 값으로 검증 · **023 크레딧 RPC 잠금(CRITICAL: anon 키로 크레딧 발행·소각 가능했음)** · admin 4개 페이지 per-page `requireAdmin` | 023 오너 적용 후 prod 9/9 · 페이지 가드 9/9 |
+| 09-02 | `6aff086` | 정지 계정 link/kakao 공유 차단(403) · **024 `is_admin()` 이 banned 반영** · admin UI zod 에러 표시 | preview 6/6 · 024 prod 3/3 |
+| 10-28 | `a5525f8` (fix/history-hydration) | 날짜 표시 KST 고정 — /history 하이드레이션 오류 #418, admin·결제 화면 9시간 오차 | tsc·eslint·build |
+| 10-28 | `253f790` (fix/ci-router-mock) | main CI 복구 — `tests/setup.ts` router mock 을 실제 export(`resolveModels`·`runWithFallback`)에 맞춤 + ai-fitting 패널 lint 에러 | 로컬 vitest 27/27, CI success |
+| 10-28 | `e7230a2` (feat/fitting-variants) | **색상·디자인 변형별 AI Fitting 다중 합성**(최대 6변형, lockSeed 공유, 402 시 중단) · 결과·썸네일 ZIP 일괄 다운로드 · 상세설명 문단 사이 사진 자동 배치(`description-layout.ts`) · **운영 알람**(`src/lib/alerts.ts` — Slack·Resend, provider quota/auth 실패·Toss 이상) + 분석 이벤트 wiring | tsc·eslint·build, 신규 단위 테스트 17건. **로그인 화면 런타임·알람 실발송은 미검증** |
+| 11-21 | `14f1a27` | `engines.node` 26.x 정렬 | CI success, prod READY |
+
+마지막 상태 (2026-12-15): **`main = 14f1a27`, prod 배포 READY, CI success.** 남은 일은 §4.
