@@ -7,6 +7,10 @@
 > ⚠️ 이 문서 아래쪽 §2~§7 의 "main = e18d4d6" 서술은 2026-08-29 시점 기록이다. 현재 사실은 이 배너와 §2·§4·§8 을 따른다.
 > ⚠️ 루트의 `status.json` 은 2026-04 Sprint 0 기록으로 **갱신되지 않은 문서**다 — 상태 판단에 쓰지 말 것.
 
+> 🔴 **P0 의심 (2026-12-17) — Gemini 키 `...nr6E` 선불 크레딧 소진(402)**. 로컬 스모크에서 Development env 키(`...nr6E`)로 `gemini-3.5-flash-lite`·`gemini-3.8-flash` 호출이 전부 **402 "prepayment credits are depleted"**. 8/28 기록상 Production·Preview 도 같은 `...nr6E` 라 **prod 의 썸네일·AI Fitting 이미지 생성과 Gemini 텍스트 호출이 실패 중일 가능성이 높다**(prod 값은 Sensitive 라 직접 확인 불가). 조치(오너): AI Studio 에서 해당 프로젝트 결제/선불 충전 → prod 썸네일 1회 생성으로 복구 확인.
+
+> 🔵 **LLM 모델 비용 우선 전환 (2026-12-17, 브랜치 `feat/cost-priority-models`)** — 이전 기본값 `claude-sonnet-4-5`(2026-11-30 종료)·`gemini-2.5-flash/pro`(2026-12-01 종료, 자동 라우팅)를 교체. 기본 조합: analyze `gemini-3.5-flash-lite`→`claude-haiku-5-5` · naming/tagline `claude-haiku-5-5`→`gemini-3.5-flash-lite` · description/detail_page `claude-haiku-5-5`→`gemini-3.8-flash`. `src/lib/ai/router.ts` 에 모델별 보정 middleware(Claude: `structuredOutputMode:'outputFormat'`+`effort:'low'` / Gemini 3+: `thinkingLevel:'low'` / 출력 상한 하한 4096). 이유: 설치된 `@ai-sdk/anthropic` 3.0.77 이 `claude-haiku-5-5` 를 모르는 모델로 보고 json 도구 강제 호출로 보내며, `thinking: disabled` 는 전송하지 않고 버린다. 실 API 스모크: Haiku 5.5 로 naming·tagline·description·analyze 4건 PASS(Gemini 는 위 402 로 미검증). ⚠️ prod 는 `MODEL_*` 8개(Sensitive)가 코드 기본값을 덮어쓰므로 **main 머지만으로는 analyze~description 모델이 바뀌지 않는다** — 오너가 값을 교체하거나 삭제해야 한다(detail_page 는 env 없음 → 머지 즉시 적용). ⚠️ 로컬 셸에 `ANTHROPIC_BASE_URL` 이 잡혀 있으면 `@ai-sdk/anthropic` 이 `/v1` 없는 URL 로 404 를 낸다 — 로컬 스모크는 `env -u ANTHROPIC_BASE_URL` 로 실행.
+
 > ✅ **P0 해소 (2026-08-28) — 이미지 생성 복구 완료**
 > 증상은 prod·preview 양쪽 Gemini 이미지 모델 429 `RESOURCE_EXHAUSTED / FreeTier limit: 0` 이었으나,
 > **원인은 결제가 아니라 "Vercel 이 옛 free-tier 키를 보고 있었던 것"** 이었다.
