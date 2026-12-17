@@ -6,8 +6,8 @@
  *   MODEL_<TASK>_FALLBACK=<provider>:<model-id>
  *
  * 예시:
- *   MODEL_ANALYZE=google:gemini-2.5-flash
- *   MODEL_ANALYZE_FALLBACK=anthropic:claude-sonnet-4-5
+ *   MODEL_ANALYZE=google:gemini-3.5-flash-lite
+ *   MODEL_ANALYZE_FALLBACK=anthropic:claude-haiku-5-5
  *
  * provider 종류:
  *   - anthropic           Claude (ANTHROPIC_API_KEY 필요)
@@ -19,25 +19,83 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import type { LanguageModel } from 'ai'
+import { wrapLanguageModel } from 'ai'
+import type { JSONValue, LanguageModel, LanguageModelMiddleware } from 'ai'
 import type { AITask, AIProvider, ModelSpec } from './types'
 
 // ─── 기본값 (env 미설정 시 fallback) ────────────────────────────────────────
+// 2026-12 비용 우선 조합. 이전 기본값(claude-sonnet-4-5 · gemini-2.5-flash/pro)은
+// 각각 2026-11-30(Anthropic API) · 2026-12-01(Gemini API)에 지원 종료됐다.
 
 const DEFAULTS: Record<AITask, ModelSpec> = {
-  analyze:     'google:gemini-2.5-flash',
-  naming:      'anthropic:claude-sonnet-4-5',
-  tagline:     'google:gemini-2.5-flash',
-  description: 'anthropic:claude-sonnet-4-5',
-  detail_page: 'anthropic:claude-sonnet-4-5',
+  analyze:     'google:gemini-3.5-flash-lite',
+  naming:      'anthropic:claude-haiku-5-5',
+  tagline:     'anthropic:claude-haiku-5-5',
+  description: 'anthropic:claude-haiku-5-5',
+  detail_page: 'anthropic:claude-haiku-5-5',
 }
 
 const DEFAULT_FALLBACKS: Record<AITask, ModelSpec> = {
-  analyze:     'anthropic:claude-sonnet-4-5',
-  naming:      'google:gemini-2.5-pro',
-  tagline:     'anthropic:claude-sonnet-4-5',
-  description: 'google:gemini-2.5-pro',
-  detail_page: 'google:gemini-2.5-pro',
+  analyze:     'anthropic:claude-haiku-5-5',
+  naming:      'google:gemini-3.5-flash-lite',
+  tagline:     'google:gemini-3.5-flash-lite',
+  description: 'google:gemini-3.8-flash',
+  detail_page: 'google:gemini-3.8-flash',
+}
+
+// ─── 모델별 호출 옵션 보정 (middleware) ────────────────────────────────────
+// 생각(thinking) 모델은 생각 토큰도 출력 상한에 포함된다. 호출부의 작은
+// maxOutputTokens(256~2048)로는 답이 잘리거나 비어 나올 수 있어 하한을 둔다.
+// 상한은 과금 기준이 아니라 실제 생성량만 과금되므로 비용은 늘지 않는다.
+const MIN_OUTPUT_TOKENS = 4096
+
+// effort 를 받는 Claude 세대(4.6 이상 · 5.x). Sonnet/Haiku 4.5 는 effort 에 400.
+const CLAUDE_EFFORT_MODEL = /^claude-(opus|sonnet|haiku|fable|mythos)-(5|4-[6-9])/
+
+type ProviderOptionMap = Record<string, Record<string, JSONValue | undefined>>
+
+function providerDefaults(
+  provider: AIProvider,
+  modelId: string
+): ProviderOptionMap | null {
+  if (provider === 'anthropic') {
+    return {
+      anthropic: {
+        // 설치된 SDK 가 모르는 신형 모델은 'json' 도구 강제 호출로 떨어지는데,
+        // 생각이 켜진 모델에서는 강제 도구 호출이 거부될 수 있다 → 공식 structured output 사용.
+        structuredOutputMode: 'outputFormat',
+        ...(CLAUDE_EFFORT_MODEL.test(modelId) && { effort: 'low' }),
+      },
+    }
+  }
+  if (provider === 'google' && /^gemini-([3-9]|\d{2})/.test(modelId)) {
+    return { google: { thinkingConfig: { thinkingLevel: 'low' } } }
+  }
+  return null
+}
+
+export function tuningMiddleware(
+  provider: AIProvider,
+  modelId: string
+): LanguageModelMiddleware {
+  const defaults = providerDefaults(provider, modelId)
+  return {
+    specificationVersion: 'v3',
+    transformParams: async ({ params }) => {
+      const providerOptions: ProviderOptionMap = { ...(params.providerOptions ?? {}) }
+      if (defaults) {
+        for (const [key, value] of Object.entries(defaults)) {
+          // 호출부가 직접 넣은 값이 우선
+          providerOptions[key] = { ...value, ...(providerOptions[key] ?? {}) }
+        }
+      }
+      return {
+        ...params,
+        maxOutputTokens: Math.max(params.maxOutputTokens ?? 0, MIN_OUTPUT_TOKENS),
+        providerOptions,
+      }
+    },
+  }
 }
 
 // ─── ModelSpec 파싱 ────────────────────────────────────────────────────────
@@ -92,9 +150,15 @@ function buildModel(spec: ModelSpec): LanguageModel {
   const { provider, modelId } = parseSpec(spec)
   switch (provider) {
     case 'anthropic':
-      return getAnthropicProvider()(modelId)
+      return wrapLanguageModel({
+        model: getAnthropicProvider()(modelId),
+        middleware: tuningMiddleware(provider, modelId),
+      })
     case 'google':
-      return getGoogleProvider()(modelId)
+      return wrapLanguageModel({
+        model: getGoogleProvider()(modelId),
+        middleware: tuningMiddleware(provider, modelId),
+      })
     case 'local':
       return getLocalProvider()(modelId)
   }
