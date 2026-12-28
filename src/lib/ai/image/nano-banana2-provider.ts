@@ -12,36 +12,25 @@
  * v1.1 perf patch:
  *  - URL→base64 변환을 generate() 에서 한 번만 수행 (3비율 3중 fetch 제거)
  *  - 이미지 fetch에 20s 타임아웃 적용
- *  - 개별 Gemini 호출에 65s 타임아웃 적용 (maxDuration=120 기준)
+ *  - 개별 Gemini 호출에 해상도별 타임아웃 적용 (GEMINI_TIMEOUT_MS)
+ *
+ * 해상도·비율은 프롬프트 문장이 아니라 generationConfig.imageConfig 로 전달한다.
+ * 문장으로만 지시하면 모델이 무시하고 기본값 1K 로 출력한다.
  */
 
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { createClient as createSupabaseAdminClient } from '@supabase/supabase-js'
-import type { IImageGenProvider, ImageGenParams, ImageGenResult, AspectRatio } from './types'
+import { readImageSize } from './image-size'
+import type { IImageGenProvider, ImageGenParams, ImageGenResult, AspectRatio, Resolution } from './types'
 
-// ─── 종횡비 → px 매핑 ────────────────────────────────────────────────────────
+// ─── Gemini 호출 타임아웃 ────────────────────────────────────────────────────
+// 실측(2026-12-28): 2K 약 16초, 4K 26~32초. 4K 는 응답 본문도 약 10MB 라 여유를 더 둔다.
+// 라우트 maxDuration(썸네일 180s, AI Fitting 120s·최대 2K) 안에 들어와야 한다.
 
-const ASPECT_TO_PX: Record<AspectRatio, { width: number; height: number }> = {
-  '1:1':  { width: 1024, height: 1024 },
-  '4:5':  { width: 819,  height: 1024 },
-  '5:4':  { width: 1024, height: 819  },
-  '3:4':  { width: 768,  height: 1024 },
-  '4:3':  { width: 1024, height: 768  },
-  '9:16': { width: 576,  height: 1024 },
-  '16:9': { width: 1024, height: 576  },
-  '21:9': { width: 1024, height: 439  },
-  '1:4':  { width: 256,  height: 1024 },
-  '4:1':  { width: 1024, height: 256  },
-  '1:8':  { width: 128,  height: 1024 },
-  '8:1':  { width: 1024, height: 128  },
-}
-
-// ─── 해상도 배율 ─────────────────────────────────────────────────────────────
-
-const RESOLUTION_SCALE: Record<string, number> = {
-  '1K': 1.0,
-  '2K': 2.0,
-  '4K': 4.0,
+const GEMINI_TIMEOUT_MS: Record<Resolution, number> = {
+  '1K': 65_000,
+  '2K': 65_000,
+  '4K': 110_000,
 }
 
 // ─── URL → data URL 변환 헬퍼 ────────────────────────────────────────────────
@@ -120,11 +109,9 @@ export class NanaBanana2Provider implements IImageGenProvider {
       Array.from({ length: count }, () => ({ ratio }))
     )
 
-    const scale = RESOLUTION_SCALE[resolution] ?? 1.0
-
     const results = await Promise.allSettled(
       tasks.map(({ ratio }) =>
-        this.generateSingle({ model, prompt, referenceImages: resolvedRefs, ratio, scale, thinking, seed })
+        this.generateSingle({ model, prompt, referenceImages: resolvedRefs, ratio, resolution, thinking, seed })
       )
     )
 
@@ -163,14 +150,11 @@ export class NanaBanana2Provider implements IImageGenProvider {
     prompt: string
     referenceImages: string[]
     ratio: AspectRatio
-    scale: number
+    resolution: Resolution
     thinking: string
     seed?: number
   }): Promise<ImageGenResult['images'][number] | null> {
-    const { model, prompt, referenceImages, ratio, scale, seed } = params
-    const baseDims = ASPECT_TO_PX[ratio] ?? { width: 1024, height: 1024 }
-    const width = Math.round(baseDims.width * scale)
-    const height = Math.round(baseDims.height * scale)
+    const { model, prompt, referenceImages, ratio, resolution, seed } = params
 
     try {
       // 참조 이미지 파트 구성 (이미 data URL 로 변환된 상태)
@@ -202,16 +186,16 @@ export class NanaBanana2Provider implements IImageGenProvider {
 
       // 프롬프트 파트
       parts.push({
-        text: `${prompt}\n\nGenerate image at ${width}x${height}px for ${ratio} aspect ratio. Preserve the exact product from the reference image — same shape, color, texture, and details.`,
+        text: `${prompt}\n\nCompose for ${ratio} aspect ratio. Preserve the exact product from the reference image — same shape, color, texture, and details.`,
       })
 
-      // ── Gemini 호출 (65s 타임아웃) ──────────────────────────────────────
-      // maxDuration=120s 기준 — 여유 55s를 DB 기록·Storage 업로드용으로 확보.
-      const timeoutMs = 65_000
+      // ── Gemini 호출 ─────────────────────────────────────────────────────
+      const timeoutMs = GEMINI_TIMEOUT_MS[resolution]
       const geminiCall = model.generateContent({
         contents: [{ role: 'user', parts }],
         generationConfig: {
           responseModalities: ['IMAGE', 'TEXT'],
+          imageConfig: { aspectRatio: ratio, imageSize: resolution },
           // 컷 간 상품 일관성 lock seed (전달 시에만) — 모델이 무시해도 무해
           ...(typeof seed === 'number' ? { seed } : {}),
         },
@@ -227,12 +211,12 @@ export class NanaBanana2Provider implements IImageGenProvider {
       // 이미지 파트 추출
       for (const part of candidate.content.parts ?? []) {
         if (part.inlineData?.mimeType?.startsWith('image/')) {
-          const imageUrl = await this.uploadToStorage(
-            part.inlineData.data,
-            part.inlineData.mimeType,
-            ratio
-          )
-          return { url: imageUrl, width, height, aspectRatio: ratio }
+          const buffer = Buffer.from(part.inlineData.data, 'base64')
+          const size = readImageSize(buffer)
+          if (!size) console.warn(`[NanaBanana2] 이미지 크기를 읽지 못했습니다 (${part.inlineData.mimeType})`)
+          const imageUrl = await this.uploadToStorage(buffer, part.inlineData.mimeType, ratio)
+          // 요청값이 아니라 파일의 실제 크기를 기록한다. 0 = 알 수 없음.
+          return { url: imageUrl, width: size?.width ?? 0, height: size?.height ?? 0, aspectRatio: ratio }
         }
       }
 
@@ -247,14 +231,12 @@ export class NanaBanana2Provider implements IImageGenProvider {
   }
 
   private async uploadToStorage(
-    base64Data: string,
+    buffer: Buffer,
     mimeType: string,
     ratio: AspectRatio
   ): Promise<string> {
     const ext = mimeType.split('/')[1] ?? 'png'
     const fileName = `thumbnails/${Date.now()}-${ratio.replace(':', 'x')}.${ext}`
-
-    const buffer = Buffer.from(base64Data, 'base64')
 
     const { error } = await this.supabase.storage
       .from('product-images')

@@ -132,7 +132,10 @@ export function ShareSheet({
         content: {
           title: productName,
           description: tagline,
-          imageUrl: thumbnailUrl,
+          // 4K 원본(약 10MB)은 카카오 이미지 용량 한도를 넘으므로 축소본을 보낸다
+          imageUrl: thumbnailUrl
+            ? `${window.location.origin}/_next/image?url=${encodeURIComponent(thumbnailUrl)}&w=1200&q=75`
+            : undefined,
           link: { mobileWebUrl: shareUrl, webUrl: shareUrl },
         },
         buttons: [

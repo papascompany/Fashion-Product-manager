@@ -142,4 +142,4 @@ export const FREE_PLAN_COPY = '가입 시 3 크레딧 제공'
  * BIZ-05 — Pro 플랜 해상도 카피.
  * DEFAULT_PLAN_RESOLUTION.pro = '4K' 로 통일했으므로 광고와 정합.
  */
-export const PRO_RESOLUTION_COPY = '4K 해상도 (Nano Banana 3)'
+export const PRO_RESOLUTION_COPY = '4K 썸네일 (Nano Banana 3)'
