@@ -4,7 +4,7 @@
  * 입력: [제품 이미지, 모델 이미지] (multi-reference)
  * 출력: 모델이 제품을 자연스럽게 입고 있는 합성 이미지
  *
- * Nano Banana 2 의 multi-reference 기능을 활용하여
+ * Nano Banana 3 의 multi-reference 기능을 활용하여
  * 제품의 외관(색·형태·로고·텍스처)과 모델의 외관(얼굴·체형·피부톤)을 동시에 보존.
  *
  * 5계층 구조:

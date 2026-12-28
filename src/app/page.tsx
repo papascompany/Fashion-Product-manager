@@ -81,7 +81,7 @@ const PLANS: LandingPlan[] = [
     badge: '인기',
     features: [
       `월 ${PLAN_CREDITS.pro}크레딧`,
-      '4K 해상도 (Nano Banana 2)',
+      '4K 해상도 (Nano Banana 3)',
       'SMS + 카카오 공유 무제한',
       'HTML 상세페이지 내보내기',
       '무제한 내역 보관',
@@ -141,7 +141,7 @@ export default function LandingPage() {
       ══════════════════════════════════════════════════════════════════════ */}
       <div className="h-9 flex items-center justify-center bg-[#f5f5f5] border-b border-[#e5e5e5]">
         <p className="text-[12px] font-medium text-[#111111]">
-          🍌&nbsp; Nano Banana 2 탑재 — AI 4K 썸네일 자동 생성&ensp;
+          🍌&nbsp; Nano Banana 3 탑재 — AI 4K 썸네일 자동 생성&ensp;
           <Link href="/auth/signup" className="font-bold underline hover:no-underline">
             무료 체험 시작 →
           </Link>
@@ -412,7 +412,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 md:divide-x divide-[#cacacb]">
             {[
               { val: '30초', label: '간편 모드 평균 생성 시간' },
-              { val: '4K', label: 'Nano Banana 2 최대 해상도' },
+              { val: '4K', label: 'Nano Banana 3 최대 해상도' },
               { val: '9개', label: 'AI 에이전트 동시 협업' },
               { val: '무료', label: `가입 시 ${FREE_INITIAL_CREDITS}크레딧 · 카드 없이 시작` },
             ].map((stat) => (
@@ -690,14 +690,14 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              {/* Nano Banana 2 배지 */}
+              {/* Nano Banana 3 배지 */}
               <div
                 className="inline-flex items-center gap-2 px-3 py-2 mb-8"
                 style={{ backgroundColor: '#1c1c1c', border: '1px solid #2a2a2a' }}
               >
                 <span className="text-[13px]">🍌</span>
                 <p className="text-[11px] font-semibold text-[#9e9ea0]">
-                  Powered by Nano Banana 2
+                  Powered by Nano Banana 3
                 </p>
               </div>
 
@@ -732,7 +732,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          NANO BANANA 2 — editorial dark campaign tile
+          NANO BANANA 3 — editorial dark campaign tile
           display-campaign: Bebas Neue, 0.9 line-height
       ══════════════════════════════════════════════════════════════════════ */}
       <section
@@ -757,7 +757,7 @@ export default function LandingPage() {
                   letterSpacing: 0,
                 }}
               >
-                NANO BANANA 2.
+                NANO BANANA 3.
               </h2>
               <p
                 className="font-black text-white mb-8"
@@ -767,7 +767,7 @@ export default function LandingPage() {
                 <span className="italic text-[#9e9ea0]"> 브랜드입니다.</span>
               </p>
               <p className="text-[15px] text-[#9e9ea0] leading-relaxed mb-8">
-                Google Gemini 기반의 Nano Banana 2가 상품 사진의 피사체 일관성을 유지하면서
+                Google Gemini 기반의 Nano Banana 3가 상품 사진의 피사체 일관성을 유지하면서
                 인스타그램 피드, 스토리, 유튜브 배너, 모바일 쇼핑몰에 최적화된
                 4가지 비율의 4K 썸네일을 동시에 생성합니다.
               </p>

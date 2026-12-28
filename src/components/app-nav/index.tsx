@@ -102,12 +102,12 @@ export function AppNav() {
         {/* 오른쪽: Nano Banana · 플랜 · 크레딧 · 유저 */}
         <div className="flex items-center gap-3">
 
-          {/* Nano Banana 2 */}
+          {/* Nano Banana 3 */}
           <div
             className="hidden md:flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#111111]"
             style={{ backgroundColor: '#f5f5f5', border: '1px solid #e5e5e5' }}
           >
-            🍌 Nano Banana 2
+            🍌 Nano Banana 3
           </div>
 
           {/* 플랜 + 크레딧 */}

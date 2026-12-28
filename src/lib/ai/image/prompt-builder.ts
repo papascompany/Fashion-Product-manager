@@ -162,7 +162,7 @@ export interface BadgeOptions {
 }
 
 /**
- * 한글 배지 텍스트를 Nano Banana 2가 정확히 렌더링하도록 스타일링 지시 포함 프롬프트로 변환.
+ * 한글 배지 텍스트를 Nano Banana 3가 정확히 렌더링하도록 스타일링 지시 포함 프롬프트로 변환.
  *
  * 단순 텍스트 전달 시 모델이 영문화하거나 깨진 한글을 그리는 문제를 방지하기 위해,
  * 위치·색상·폰트·모양을 명시적으로 지시합니다.
@@ -191,7 +191,7 @@ export function buildTextOverlay(text: string, options?: BadgeOptions): string {
 
 /**
  * 5계층을 조립하여 최종 이미지 생성 프롬프트를 반환합니다.
- * Gemini 3.1 Flash Image Preview (Nano Banana 2) 최적화 형식.
+ * Nano Banana 3 용 형식.
  *
  * @param layers - 5개 계층 프롬프트 구성 요소
  * @returns 조립된 최종 프롬프트 문자열

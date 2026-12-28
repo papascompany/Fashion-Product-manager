@@ -8,7 +8,7 @@
  *  1. 인증 + 크레딧 가드 (Pro 이상 + 5크레딧)
  *  2. 모델 이미지를 Supabase Storage 의 ai-fittings/ 폴더에 업로드 (재사용 위해)
  *  3. user_profiles.last_model_image_url 갱신 (다음 fitting 시 재사용 옵션)
- *  4. Nano Banana 2 multi-reference 호출 [제품, 모델]
+ *  4. Nano Banana 3 multi-reference 호출 [제품, 모델]
  *  5. ai_fittings 테이블 기록 + usage_events 기록 + 크레딧 차감
  */
 
@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
     })
 
     if (genResult.images.length === 0) {
-      throw new Error('Nano Banana 2 가 결과 이미지를 반환하지 않았습니다.')
+      throw new Error('Nano Banana 3 가 결과 이미지를 반환하지 않았습니다.')
     }
 
     // ── DB 기록 + 크레딧 차감 (단일 원자 트랜잭션) ─────────────────────

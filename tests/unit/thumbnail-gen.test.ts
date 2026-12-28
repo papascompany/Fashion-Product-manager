@@ -1,5 +1,5 @@
 /**
- * T-06, T-06b, T-06c: 썸네일 생성 (Nano Banana 2) 단위 테스트
+ * T-06, T-06b, T-06c: 썸네일 생성 (Nano Banana 3) 단위 테스트
  *
  * Track 3 — TST-07 fix:
  *   `new NanaBanana2Provider()` 의 생성자가 GOOGLE_GENERATIVE_AI_API_KEY /

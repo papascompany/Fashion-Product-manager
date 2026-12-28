@@ -1,6 +1,6 @@
 /**
  * NanaBanana2Provider
- * Google Gemini 3.1 Flash Image Preview (내부 코드명: Nano Banana 2)
+ * Google Nano Banana 3 (`gemini-nano-banana-3`)
  *
  * 특징:
  *  - referenceImage 인라인 전달 → Subject Consistency 유지
@@ -97,9 +97,10 @@ export class NanaBanana2Provider implements IImageGenProvider {
       seed,
     } = params
 
-    // Nano Banana 2 (Google 2026-02-26 출시) — 개발계획서 8-A.2절 명시 모델
+    // Nano Banana 3 (Google 2026-12-08 출시). 이전 gemini-3.1-flash-image-preview 는
+    // 2026-06-25 종료 대상으로 공지돼 교체했다. 클래스명은 이력상 NanaBanana2 를 유지한다.
     const model = this.genAI.getGenerativeModel({
-      model: 'gemini-3.1-flash-image-preview',
+      model: 'gemini-nano-banana-3',
     })
 
     // ── 참조 이미지 사전 해상 ── URL → data URL 변환을 한 번만 실행 ─────────
