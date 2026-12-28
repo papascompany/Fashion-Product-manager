@@ -12,6 +12,7 @@ import { CreditGuardModal } from '@/components/credit-guard-modal'
 import { IntentForm } from '@/components/intent-form'
 import { AnalysisReviewCard } from '@/components/analysis-review-card'
 import { RefineBar } from '@/components/refine-bar'
+import { ThumbnailResolutionPicker } from '@/components/thumbnail-resolution-picker'
 import { createClient } from '@/lib/supabase/client'
 import {
   useStudioStore,
@@ -25,6 +26,12 @@ import {
   type VariantKind,
 } from '@/store/studio'
 import type { CreditGuardResult } from '@/lib/credit-guard'
+import {
+  DEFAULT_PLAN_RESOLUTION,
+  MAX_THUMBNAILS_PER_REQUEST,
+  type Plan,
+  type Resolution,
+} from '@/lib/plan-settings-shared'
 import { consumePipelineSSE } from '@/lib/ai/sse-client'
 import { runPool } from '@/lib/run-pool'
 import type { FittingVariantView, VariantStatusCallback } from '@/components/ai-fitting-panel'
@@ -56,6 +63,8 @@ function StudioPageInner() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [creditsLeft, setCreditsLeft] = useState(0)
+  // 플랜별 해상도 상한 — 선택 UI 표시용. 실제 적용은 서버가 한다.
+  const [maxResolution, setMaxResolution] = useState<Resolution>(DEFAULT_PLAN_RESOLUTION.free)
   const [guardModal, setGuardModal] = useState<{
     open: boolean
     result: CreditGuardResult | null
@@ -83,12 +92,18 @@ function StudioPageInner() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase
-        .from('user_profiles')
-        .select('credits_left, last_model_image_url')
-        .eq('id', user.id)
-        .single()
+      const [{ data }, { data: setting }] = await Promise.all([
+        supabase
+          .from('user_profiles')
+          .select('credits_left, plan, last_model_image_url')
+          .eq('id', user.id)
+          .single(),
+        supabase.from('app_settings').select('value').eq('key', 'plan_resolution').maybeSingle(),
+      ])
       if (data) {
+        const plan = data.plan as Plan
+        const limits = setting?.value as Partial<Record<Plan, Resolution>> | null | undefined
+        setMaxResolution(limits?.[plan] ?? DEFAULT_PLAN_RESOLUTION[plan])
         setCreditsLeft(data.credits_left)
         if (data.last_model_image_url) setLastModelImageUrl(data.last_model_image_url)
       }
@@ -403,7 +418,8 @@ function StudioPageInner() {
               analysis: analysisData,
               aspectRatios: ['1:1', '4:5', '9:16', '16:9'],
               count: 1,
-              resolution: '2K',
+              // handleUploadComplete 가 이전 렌더의 store 를 잡고 있을 수 있어 최신값을 읽는다
+              resolution: useStudioStore.getState().thumbnailResolution,
             }),
           })
           if (thumbRes.ok) {
@@ -421,7 +437,8 @@ function StudioPageInner() {
             }))
             result.primaryThumbnailUrl = thumbs[0]?.url
           } else if (thumbRes.status === 402) {
-            console.warn('[pipeline] thumbnail credit guard — showing text results only')
+            const err = await thumbRes.json().catch(() => ({}))
+            setErrorMsg(`썸네일을 만들지 못했습니다. ${err.error ?? '크레딧이 부족합니다.'}`)
           }
         } catch (thumbErr) {
           console.warn('[pipeline] thumbnail failed, showing text results:', thumbErr)
@@ -886,6 +903,15 @@ function StudioPageInner() {
               pinnedAspectRatios={store.pinnedAspectRatios}
               onTogglePin={store.togglePin}
               onRerollThumbnails={handleRerollThumbnails}
+              rerollOptions={
+                <ThumbnailResolutionPicker
+                  value={store.thumbnailResolution}
+                  onChange={store.setThumbnailResolution}
+                  maxResolution={maxResolution}
+                  // 모두 핀이면 서버가 전체를 다시 만든다
+                  imageCount={(MAX_THUMBNAILS_PER_REQUEST - store.pinnedAspectRatios.size) || MAX_THUMBNAILS_PER_REQUEST}
+                />
+              }
               detailPageSections={store.detailPageSections}
               onChangeDetailSections={store.setDetailPageSections}
 
@@ -1090,6 +1116,16 @@ function StudioPageInner() {
         {/* 업로드 영역 — 의도 단계 종료 후에만 활성화 */}
         {store.mode && store.status !== 'intent' && (
           <div className="mt-8">
+            {store.mode === 'studio' && (
+              <div className="mb-4 max-w-md">
+                <ThumbnailResolutionPicker
+                  value={store.thumbnailResolution}
+                  onChange={store.setThumbnailResolution}
+                  maxResolution={maxResolution}
+                  imageCount={MAX_THUMBNAILS_PER_REQUEST}
+                />
+              </div>
+            )}
             <UploadDropzone
               disabled={!store.mode || isGenerating}
               onUploadComplete={handleUploadComplete}
@@ -1154,7 +1190,7 @@ function StudioPageInner() {
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4b4b4d] mb-1">Image Generation</div>
               <div className="text-[14px] font-semibold text-white flex items-center gap-1.5 flex-wrap">
                 🍌 Nano Banana 3
-                <span className="text-[11px] font-normal text-[#707072]">(Gemini 3.1 Flash Image)</span>
+                <span className="text-[11px] font-normal text-[#707072]">(Google Gemini)</span>
               </div>
             </div>
             <div>

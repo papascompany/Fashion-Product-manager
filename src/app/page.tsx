@@ -81,7 +81,7 @@ const PLANS: LandingPlan[] = [
     badge: '인기',
     features: [
       `월 ${PLAN_CREDITS.pro}크레딧`,
-      '4K 썸네일 (Nano Banana 3)',
+      '4K 썸네일 선택 가능 (Nano Banana 3)',
       'SMS + 카카오 공유 무제한',
       'HTML 상세페이지 내보내기',
       '무제한 내역 보관',
@@ -508,7 +508,7 @@ export default function LandingPage() {
                   {[
                     { time: '5초', task: '사진 업로드' },
                     { time: '25초', task: '상품명 3종 + 홍보문구 + 상세설명 생성' },
-                    { time: '30초', task: '4K 썸네일 4개 비율 자동 생성' },
+                    { time: '30초', task: '썸네일 4개 비율 자동 생성' },
                     { time: '즉시', task: '스마트스토어 · 쿠팡 포맷 적용' },
                     { time: '즉시', task: 'SMS · 카카오 공유' },
                   ].map((item) => (

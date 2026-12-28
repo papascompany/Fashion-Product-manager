@@ -3,7 +3,7 @@
  * POST /api/generate/thumbnail
  *
  * 흐름:
- *  1. 인증 확인 + 크레딧 가드 (3크레딧 필요)
+ *  1. 인증 확인 + 크레딧 가드 (장수·해상도별 단가: thumbnailCredits)
  *  2. 이미지 분석 결과로 5계층 프롬프트 조립
  *  3. NanaBanana2Provider로 다중 종횡비 병렬 생성
  *  4. Supabase Storage 저장 + thumbnails 테이블 기록
@@ -21,40 +21,22 @@ import { NanaBanana2Provider } from '@/lib/ai/image/nano-banana2-provider'
 import { setImageProvider, getImageProvider } from '@/lib/ai/client'
 import type { AspectRatio, Resolution } from '@/lib/ai/image/types'
 import { getResolutionForPlan } from '@/lib/plan-settings'
+import {
+  DEFAULT_THUMBNAIL_RESOLUTION,
+  MAX_THUMBNAILS_PER_REQUEST,
+  capResolution,
+  thumbnailCredits,
+} from '@/lib/plan-settings-shared'
 import type { Plan } from '@/lib/plan-settings'
 import { flattenErrorChain, reportProviderFailure } from '@/lib/api-balance'
 import { logEvent } from '@/lib/analytics'
 
 // Node Runtime — Storage 업로드 + Google SDK
 // 180s: 참조이미지 사전 해상(20s) + 비율별 fallback fetch(15s) + Gemini(4K 110s, 전 비율 병렬)
-//       = 내부 타임아웃 합 145s. 나머지 35s 는 최대 48장 Storage 업로드 +
+//       = 내부 타임아웃 합 145s. 나머지 35s 는 최대 4장 Storage 업로드 +
 //       record_thumbnail_generation RPC 여유.
 // 이 앱에서 가장 비싼 경로 — 프로젝트 기본 300s 상속을 끊어 비용 상한을 건다.
 export const maxDuration = 180
-
-/**
- * BIZ-10 — 썸네일 동적 단가.
- * 기존 고정 3 크레딧 → count × ratios 비례 차감.
- *
- * 정책 (4 단계 — 단가 정책이므로 운영 결정 필요):
- *   1장        → 1 크레딧
- *   2~3장      → 2 크레딧
- *   4~6장      → 3 크레딧 (기존값 유지)
- *   7~12장     → 5 크레딧
- *   13~24장    → 8 크레딧
- *   25~48장    → 12 크레딧
- *
- * 가장 흔한 사용 (1 ratio × 1 count = 1장) 부담을 줄이고, 12 ratios × 4 count = 48장
- * 같은 극단 사용은 비용을 반영하도록 설계.
- */
-function thumbnailCredits(totalImages: number): number {
-  if (totalImages <= 1) return 1
-  if (totalImages <= 3) return 2
-  if (totalImages <= 6) return 3
-  if (totalImages <= 12) return 5
-  if (totalImages <= 24) return 8
-  return 12
-}
 
 // ─── 스키마 ─────────────────────────────────────────────────────────────────
 
@@ -79,7 +61,8 @@ const ThumbnailSchema = z.object({
     .array(z.enum(['1:1', '4:5', '5:4', '3:4', '4:3', '9:16', '16:9', '21:9', '1:4', '4:1', '1:8', '8:1']))
     .default([]),
   count: z.number().min(1).max(4).default(1),
-  resolution: z.enum(['1K', '2K', '4K']).default('2K'),
+  /** 희망 해상도 — 플랜 상한을 넘으면 상한으로 낮춘다 */
+  resolution: z.enum(['1K', '2K', '4K']).default(DEFAULT_THUMBNAIL_RESOLUTION),
   /** v1.1 Phase 2 — 핀 외 재생성 시 사용자 보정 지시 */
   refinement: z.string().max(200).optional(),
   /** 상세페이지 컷 오케스트레이션 — 촬영 프리셋 (scene/composition 프리셋 소유) */
@@ -139,6 +122,7 @@ export async function POST(request: NextRequest) {
       aspectRatios, pinnedAspectRatios, count,
       overlayText, overlayBadge, refinement,
       shotPreset, lockSeed,
+      resolution: requestedResolution,
       referenceImages: extraReferenceImages,
     } = parsed.data
 
@@ -146,23 +130,26 @@ export async function POST(request: NextRequest) {
     const targetRatios = aspectRatios.filter((r) => !pinnedAspectRatios.includes(r))
     const finalRatios = targetRatios.length > 0 ? targetRatios : aspectRatios
 
-    // ─── 서버 측 해상도 결정 (Admin 설정 기반) ───────────────────────────
-    // 클라이언트 전송값 무시 — 서버에서 플랜별 해상도를 결정
+    const expectedImages = finalRatios.length * count
+    if (expectedImages > MAX_THUMBNAILS_PER_REQUEST) {
+      return NextResponse.json(
+        { error: `썸네일은 한 번에 최대 ${MAX_THUMBNAILS_PER_REQUEST}장까지 만들 수 있습니다.` },
+        { status: 400 }
+      )
+    }
+
+    // ─── 해상도 결정 — 요청값과 플랜 상한(Admin 설정) 중 낮은 쪽 ─────────
     const { data: profileRow } = await supabase
       .from('user_profiles')
       .select('plan')
       .eq('id', user.id)
       .single()
     const userPlan = (profileRow?.plan ?? 'free') as Plan
-    const planResolution = await getResolutionForPlan(userPlan)
-    // 상세페이지 컷(shotPreset)은 최대 1200px 폭으로 쓰이고 한 페이지에 여러 장 들어간다.
-    // 4K 는 장당 약 10MB 라 페이지가 과도하게 무거워지므로 2K 로 제한한다.
-    const resolution: Resolution = shotPreset && planResolution === '4K' ? '2K' : planResolution
+    const resolution: Resolution = capResolution(requestedResolution, await getResolutionForPlan(userPlan))
 
     // ─── 크레딧 가드 (BIZ-10: 동적 단가) ──────────────────────────────────
     // 핀 처리 후 실제 생성될 비율 × count 로 비용 계산
-    const expectedImages = finalRatios.length * count
-    const dynamicCredits = thumbnailCredits(expectedImages)
+    const dynamicCredits = thumbnailCredits(expectedImages, resolution)
     const guard = await checkCreditGuard({
       userId: user.id,
       operation: 'studio_thumbnail',
@@ -261,7 +248,7 @@ export async function POST(request: NextRequest) {
     }))
 
     // BIZ-10 — 실제 생성된 이미지 수 기준 단가 재계산 (provider 가 일부 실패할 수도 있으므로)
-    const actualCredits = thumbnailCredits(genResult.images.length || expectedImages)
+    const actualCredits = thumbnailCredits(genResult.images.length || expectedImages, resolution)
 
     const { data: rpcResult, error: rpcError } = await supabase.rpc(
       'record_thumbnail_generation',

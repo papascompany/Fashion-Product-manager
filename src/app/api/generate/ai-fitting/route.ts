@@ -46,6 +46,9 @@ const FittingSchema = z.object({
   /** D-2: 3장 (1:1, 4:5, 9:16) 기본 */
   aspectRatios: z
     .array(z.enum(['1:1', '4:5', '9:16', '16:9', '4:3', '3:4']))
+    .min(1)
+    // 4장 이상은 6크레딧 고정이라, 상한이 없으면 같은 비율을 반복해 대량 생성할 수 있다
+    .max(6)
     .default(['1:1', '4:5', '9:16']),
   resolution: z.enum(['1K', '2K', '4K']).default('2K'),
   /** 분석 결과 일부 (큐레이션 prompt 강화용) */

@@ -4,7 +4,7 @@
  * ThumbnailGrid — Nike 디자인 시스템 + v1.1 Phase 2 (L6) Pin & Re-roll 지원
  */
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Check, Download, Loader2, ImageOff, Pin, RotateCw, X, Crop } from 'lucide-react'
 import { ThumbnailMaskEditor } from '@/components/thumbnail-mask-editor'
@@ -29,6 +29,8 @@ interface ThumbnailGridProps {
   onTogglePin?: (aspectRatio: string) => void
   /** v1.1 Phase 2 — "핀 안 된 것만 다시" — refinement 와 함께 호출 */
   onReroll?: (refinement: string) => Promise<void>
+  /** 재생성 패널에 끼울 추가 옵션 (해상도 선택) */
+  rerollOptions?: ReactNode
   selectedId?: string
   /** 다운로드 파일명 앞부분 (보통 상품명) */
   downloadBaseName?: string
@@ -57,6 +59,7 @@ export function ThumbnailGrid({
   pinnedAspectRatios,
   onTogglePin,
   onReroll,
+  rerollOptions,
   selectedId,
   downloadBaseName,
 }: ThumbnailGridProps) {
@@ -249,6 +252,7 @@ export function ThumbnailGrid({
 
           {rerollOpen && (
             <div className="mt-3 space-y-2">
+              {rerollOptions}
               <textarea
                 value={rerollText}
                 onChange={(e) => setRerollText(e.target.value.slice(0, 200))}

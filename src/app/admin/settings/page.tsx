@@ -24,14 +24,14 @@ export default async function AdminSettingsPage() {
       <div className="mb-8">
         <h1 className="text-[20px] font-bold text-[#111111]">설정</h1>
         <p className="text-[13px] text-[#707072] mt-1">
-          플랜별 이미지 생성 해상도를 설정합니다. 변경 즉시 모든 신규 생성 요청에 적용됩니다.
+          플랜별 최대 이미지 해상도를 설정합니다. 썸네일은 기본 2K로 만들고, 상한이 4K인 플랜만 4K를 선택할 수 있습니다. 변경 즉시 모든 신규 생성 요청에 적용됩니다.
         </p>
       </div>
 
       {/* 플랜별 해상도 */}
       <section>
         <h2 className="text-[13px] font-bold text-[#111111] uppercase tracking-widest mb-4">
-          플랜별 이미지 해상도
+          플랜별 최대 이미지 해상도
         </h2>
 
         {/* 비용 참고 */}

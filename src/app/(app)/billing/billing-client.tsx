@@ -73,7 +73,7 @@ const PLANS: PlanRow[] = [
     features: [
       `월 ${PLAN_CREDITS.pro}크레딧`,
       '간편 + 스튜디오 모드',
-      '4K 썸네일 (Nano Banana 3)',
+      '4K 썸네일 선택 가능 (Nano Banana 3)',
       '생성 내역 무제한 보관',
       'SMS + 카카오 공유 무제한',
       '상세페이지 HTML 내보내기',
