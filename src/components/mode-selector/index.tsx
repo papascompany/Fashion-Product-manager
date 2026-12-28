@@ -28,12 +28,12 @@ const MODES = [
     description: '원본 제품을 유지한 채 합성·연출컷을 생성하고 상세페이지, 카톡 공유까지',
     features: [
       '간편 모드의 모든 산출물',
-      'Nano Banana 2 · 2K~4K 썸네일 N장',
+      'Nano Banana 3 · 2K~4K 썸네일 N장',
       '원본 제품 Subject Consistency 유지',
       '1:1·4:5·9:16 다중 비율 동시 생성',
       '상세페이지 자동 조립 + 카톡 공유',
     ],
-    badge: '🍌 Powered by Nano Banana 2',
+    badge: '🍌 Powered by Nano Banana 3',
     dark: true,
   },
 ]

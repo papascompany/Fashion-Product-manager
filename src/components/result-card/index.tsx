@@ -571,7 +571,7 @@ export function ResultCard({
       {/* 스튜디오 모드 전용: 05 썸네일 */}
       {mode === 'studio' && result.thumbnails && result.thumbnails.length > 0 && (
         <section className="mb-8">
-          <SectionHeader number="05" title="썸네일" subtitle="Nano Banana 2 · Pin & Re-roll" />
+          <SectionHeader number="05" title="썸네일" subtitle="Nano Banana 3 · Pin & Re-roll" />
           <ThumbnailGrid
             thumbnails={result.thumbnails
               .filter((t): t is typeof t & { url: string } => !!t.url)

@@ -23,8 +23,8 @@ test.describe('E-02: 스튜디오 모드 전체 플로우', () => {
     // 스튜디오 모드 선택
     await page.getByText('스튜디오 모드').click()
 
-    // Nano Banana 2 배지 확인
-    await expect(page.getByText('Nano Banana 2')).toBeVisible()
+    // Nano Banana 3 배지 확인
+    await expect(page.getByText('Nano Banana 3')).toBeVisible()
 
     // 파일 업로드
     await page.locator('input[type="file"]').setInputFiles(

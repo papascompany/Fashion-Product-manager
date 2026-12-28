@@ -198,7 +198,7 @@ const SEVERITY_BY_STATUS: Record<ApiBalanceStatus, AlertSeverity> = {
 
 const PROVIDER_LABEL: Record<ApiProvider, string> = {
   anthropic: 'Anthropic (Claude)',
-  google: 'Google (Gemini / Nano Banana 2)',
+  google: 'Google (Gemini / Nano Banana 3)',
   unknown: 'Unknown provider',
 }
 

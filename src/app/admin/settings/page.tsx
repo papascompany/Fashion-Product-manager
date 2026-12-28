@@ -41,7 +41,7 @@ export default async function AdminSettingsPage() {
         >
           <span className="font-bold text-[#111111]">Gemini 이미지 생성 단가 참고</span>
           <br />
-          1K = $0.067/장 · 2K = $0.10/장 · 4K = $0.151/장
+          1K = $0.0336/장 · 2K = $0.0504/장 · 4K = $0.113/장 (이미지 출력 기준, 입력·생각 토큰 별도)
           <br />
           해상도를 낮출수록 API 비용이 절감됩니다.
         </div>

@@ -1153,7 +1153,7 @@ function StudioPageInner() {
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4b4b4d] mb-1">Image Generation</div>
               <div className="text-[14px] font-semibold text-white flex items-center gap-1.5 flex-wrap">
-                🍌 Nano Banana 2
+                🍌 Nano Banana 3
                 <span className="text-[11px] font-normal text-[#707072]">(Gemini 3.1 Flash Image)</span>
               </div>
             </div>
@@ -1197,7 +1197,7 @@ const GeneratingView = memo(function GeneratingView() {
         </h2>
         <p className="text-[14px] text-[#707072] mb-6">
           {status === 'generating_thumbnails'
-            ? '🍌 Nano Banana 2로 썸네일을 생성하고 있습니다...'
+            ? '🍌 Nano Banana 3로 썸네일을 생성하고 있습니다...'
             : mode === 'quick'
             ? 'AI가 트렌드 키워드를 분석하고 있습니다...'
             : 'AI 에이전트들이 협력하여 콘텐츠를 생성합니다...'}

@@ -5,7 +5,7 @@
  *
  * Canvas 위에 사각형 영역 드래그로 선택 → 9-grid 위치 라벨 변환 → 자연어 보정 prompt 에 주입.
  *
- * 현재 Nano Banana 2 SDK 가 mask PNG 입력을 지원하지 않으므로,
+ * 현재 Nano Banana 3 SDK 가 mask PNG 입력을 지원하지 않으므로,
  * 영역 좌표는 위치 자연어 hint 로 변환되어 prompt 에 결합됩니다.
  * (정식 inpainting API 도입 시 mask 첨부로 확장 가능)
  */

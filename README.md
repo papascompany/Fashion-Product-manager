@@ -2,7 +2,7 @@
 
 > 제품 사진 1장으로 상품명·홍보문구·상세설명·상세페이지·썸네일까지 30초 안에 자동 생성하는 한국형 이커머스 AI SaaS.
 
-스마트스토어·쿠팡·무신사 셀러를 위한 콘텐츠 자동화 도구. 간편 모드(텍스트만)와 스튜디오 모드(텍스트 + Nano Banana 2 썸네일 + 상세페이지 HTML)를 제공합니다.
+스마트스토어·쿠팡·무신사 셀러를 위한 콘텐츠 자동화 도구. 간편 모드(텍스트만)와 스튜디오 모드(텍스트 + Nano Banana 3 썸네일 + 상세페이지 HTML)를 제공합니다.
 
 ---
 
@@ -13,7 +13,7 @@
 - **상태관리**: Zustand
 - **DB / 인증**: Supabase (Postgres + Auth + RLS + Storage)
 - **AI 텍스트**: [Vercel AI SDK v6](https://sdk.vercel.ai) — Claude · Gemini · 로컬LLM 멀티 프로바이더 라우팅
-- **AI 이미지**: Google Nano Banana 2 (Gemini 3.1 Flash Image)
+- **AI 이미지**: Google Nano Banana 3 (`gemini-nano-banana-3`)
 - **결제**: Toss Payments
 - **공유**: CoolSMS (문자) · Kakao Share SDK
 - **호스팅**: Vercel (GitHub Integration 자동 배포 — `main` → Production, 그 외 브랜치/PR → Preview)
@@ -119,7 +119,7 @@ src/
 │  │     ├─ naming/
 │  │     ├─ tagline/
 │  │     ├─ description/
-│  │     ├─ thumbnail/    # Nano Banana 2 (Node Runtime)
+│  │     ├─ thumbnail/    # Nano Banana 3 (Node Runtime)
 │  │     └─ detail-page/  # HTML 조립 (LLM 미사용)
 │  └─ auth/               # 로그인·회원가입·OAuth 콜백
 ├─ components/
@@ -138,7 +138,7 @@ src/
 │  │  ├─ client.ts        # 이미지 프로바이더 레지스트리
 │  │  ├─ analyzers/
 │  │  ├─ generators/
-│  │  └─ image/           # Nano Banana 2 wrapper
+│  │  └─ image/           # Nano Banana 3 wrapper
 │  ├─ prompts/            # 프롬프트 템플릿 (기능별 1파일)
 │  ├─ supabase/           # DB 클라이언트
 │  ├─ trends/             # 트렌드 키워드
