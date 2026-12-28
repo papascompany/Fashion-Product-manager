@@ -56,6 +56,27 @@ export const PLAN_DISPLAY_NAMES: Record<Plan, string> = {
 export const PLANS: Plan[] = ['free', 'starter', 'pro', 'business']
 export const RESOLUTIONS: Resolution[] = ['1K', '2K', '4K']
 
+// ─── 썸네일 해상도·단가 (서버 차감과 화면 표시의 단일 진실) ───────────────
+/** 사용자가 고르지 않았을 때의 썸네일 해상도. 플랜 상한이 더 낮으면 상한을 따른다. */
+export const DEFAULT_THUMBNAIL_RESOLUTION: Resolution = '2K'
+
+/** 요청당 최대 썸네일 수 — 화면이 만드는 4개 비율 × 1장과 같다. */
+export const MAX_THUMBNAILS_PER_REQUEST = 4
+
+/** 요청 해상도를 플랜 상한 이하로 맞춘다. */
+export function capResolution(requested: Resolution, max: Resolution): Resolution {
+  return RESOLUTIONS.indexOf(requested) <= RESOLUTIONS.indexOf(max) ? requested : max
+}
+
+/**
+ * BIZ-10 — 썸네일 동적 단가. 1장 1 / 2~3장 2 / 4장 3 크레딧, 4K 는 2배.
+ * 4K 는 장당 원가가 2K 의 약 2배다 (2026-12-28: 약 164원 vs 80원).
+ */
+export function thumbnailCredits(imageCount: number, resolution: Resolution): number {
+  const base = imageCount <= 1 ? 1 : imageCount <= 3 ? 2 : 3
+  return resolution === '4K' ? base * 2 : base
+}
+
 // ─── 가격 (원) ────────────────────────────────────────────────────────────
 /** 월간 구독 가격 (Free 는 0).
  *  ⚠️ 변경 시 supabase/migrations/015_payment_idempotency.sql 의
@@ -142,4 +163,4 @@ export const FREE_PLAN_COPY = '가입 시 3 크레딧 제공'
  * BIZ-05 — Pro 플랜 해상도 카피.
  * DEFAULT_PLAN_RESOLUTION.pro = '4K' 로 통일했으므로 광고와 정합.
  */
-export const PRO_RESOLUTION_COPY = '4K 썸네일 (Nano Banana 3)'
+export const PRO_RESOLUTION_COPY = '4K 썸네일 선택 가능 (Nano Banana 3)'

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { AlertCircle, Check, Copy, Share2, MessageSquare, FileCode2, Download, Loader2, ExternalLink, Lock, Unlock, RotateCw, X } from 'lucide-react'
@@ -80,6 +80,8 @@ interface ResultCardProps {
   pinnedAspectRatios?: Set<string>
   onTogglePin?: (aspectRatio: string) => void
   onRerollThumbnails?: (refinement: string) => Promise<void>
+  /** 썸네일 재생성 패널에 끼울 추가 옵션 (해상도 선택) */
+  rerollOptions?: ReactNode
 
   // 상세페이지 노션 에디터 (L8)
   detailPageSections?: DetailSection[] | null
@@ -134,6 +136,7 @@ export function ResultCard({
   pinnedAspectRatios,
   onTogglePin,
   onRerollThumbnails,
+  rerollOptions,
   detailPageSections,
   onChangeDetailSections,
   fittingVariants,
@@ -587,6 +590,7 @@ export function ResultCard({
             pinnedAspectRatios={pinnedAspectRatios}
             onTogglePin={onTogglePin}
             onReroll={onRerollThumbnails}
+            rerollOptions={rerollOptions}
             downloadBaseName={selectedName}
           />
         </section>
