@@ -1,3 +1,5 @@
+import { FREE_INITIAL_CREDITS } from '@/lib/plan-settings-shared'
+
 export const metadata = {
   title: 'ProductCraft AI — 이용약관',
 }
@@ -9,7 +11,7 @@ export default function TermsPage() {
       style={{ fontFamily: "'Instrument Serif', 'Noto Serif KR', Georgia, serif" }}
     >
       <h1 className="text-4xl tracking-tight mb-2">이용약관</h1>
-      <p className="text-sm font-sans text-stone-500 mb-10">최종 수정일: 2026년 4월 19일</p>
+      <p className="text-sm font-sans text-stone-500 mb-10">최종 수정일: 2026년 12월 29일</p>
 
       <div className="prose prose-stone max-w-none space-y-8 font-sans text-sm leading-relaxed text-stone-700">
 
@@ -45,7 +47,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl tracking-tight text-stone-900 mb-3">제4조 (이용 요금)</h2>
           <p>
-            서비스는 크레딧 기반 과금 방식을 사용합니다. 무료 플랜은 월 3크레딧을 제공하며,
+            서비스는 크레딧 기반 과금 방식을 사용합니다. 무료 플랜은 가입 시 {FREE_INITIAL_CREDITS}크레딧을 1회 제공하며,
             유료 플랜은 결제 시 해당 플랜의 크레딧을 즉시 지급합니다. 크레딧은 다음 결제일에 초기화됩니다.
           </p>
         </section>

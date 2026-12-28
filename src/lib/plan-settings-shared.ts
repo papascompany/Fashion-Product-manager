@@ -7,7 +7,7 @@
  *  - 크레딧 (PLAN_CREDITS / TOPUP_CREDITS) — modal / billing / SQL 와 동일 값
  *  - 해상도 (DEFAULT_PLAN_RESOLUTION) — Pro 도 4K (BIZ-05 채택)
  *  - 공유 quota (SMS / 카카오 일/월 cap) — BIZ-08
- *  - 마케팅 카피 보정 (FREE_INITIAL_CREDITS) — BIZ-11: '월 3' 광고 → '가입 시 3' 으로 통일
+ *  - 마케팅 카피 보정 (FREE_INITIAL_CREDITS) — BIZ-11: '월 N' 광고 → '가입 시 N' 으로 통일
  */
 
 export type Plan = 'free' | 'starter' | 'pro' | 'business'
@@ -96,9 +96,10 @@ export const TOPUP_PRICES: Record<TopupPack, number> = {
 }
 
 // ─── 크레딧 ───────────────────────────────────────────────────────────────
-/** 월 충전 크레딧 (Free 는 가입 시 1회만 — BIZ-11: 월 cron 없음) */
+/** 월 충전 크레딧 (Free 는 가입 시 1회만 — BIZ-11: 월 cron 없음)
+ *  ⚠️ free 변경 시 DB 가입 트리거 handle_new_user() 도 함께 바꿀 것 (025). */
 export const PLAN_CREDITS: Record<Plan, number> = {
-  free:     3,
+  free:     4,
   starter:  50,
   pro:      200,
   business: 1000,
@@ -154,10 +155,10 @@ export function getTopupPriceLabel(pack: TopupPack): string {
 // ─── 텍스트 카피 (랜딩/모달 공통) ─────────────────────────────────────────
 /**
  * BIZ-11 — Free 플랜 카피.
- * "월 3크레딧" 이라는 표현은 월 cron 이 없는 한 표시광고법 위반 소지가 있으므로
- * "가입 시 3 크레딧 제공" 으로 통일한다.
+ * "월 N크레딧" 이라는 표현은 월 cron 이 없는 한 표시광고법 위반 소지가 있으므로
+ * "가입 시 N 크레딧 제공" 으로 통일한다.
  */
-export const FREE_PLAN_COPY = '가입 시 3 크레딧 제공'
+export const FREE_PLAN_COPY = `가입 시 ${FREE_INITIAL_CREDITS} 크레딧 제공`
 
 /**
  * BIZ-05 — Pro 플랜 해상도 카피.
