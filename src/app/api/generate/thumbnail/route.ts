@@ -26,8 +26,8 @@ import { flattenErrorChain, reportProviderFailure } from '@/lib/api-balance'
 import { logEvent } from '@/lib/analytics'
 
 // Node Runtime — Storage 업로드 + Google SDK
-// 180s: 참조이미지 사전 해상(20s) + 비율별 fallback fetch(15s) + Gemini(65s, 전 비율 병렬)
-//       = 내부 타임아웃 합 100s. 나머지 80s 는 최대 48장 Storage 업로드 +
+// 180s: 참조이미지 사전 해상(20s) + 비율별 fallback fetch(15s) + Gemini(4K 110s, 전 비율 병렬)
+//       = 내부 타임아웃 합 145s. 나머지 35s 는 최대 48장 Storage 업로드 +
 //       record_thumbnail_generation RPC 여유.
 // 이 앱에서 가장 비싼 경로 — 프로젝트 기본 300s 상속을 끊어 비용 상한을 건다.
 export const maxDuration = 180
@@ -154,7 +154,10 @@ export async function POST(request: NextRequest) {
       .eq('id', user.id)
       .single()
     const userPlan = (profileRow?.plan ?? 'free') as Plan
-    const resolution = await getResolutionForPlan(userPlan)
+    const planResolution = await getResolutionForPlan(userPlan)
+    // 상세페이지 컷(shotPreset)은 최대 1200px 폭으로 쓰이고 한 페이지에 여러 장 들어간다.
+    // 4K 는 장당 약 10MB 라 페이지가 과도하게 무거워지므로 2K 로 제한한다.
+    const resolution: Resolution = shotPreset && planResolution === '4K' ? '2K' : planResolution
 
     // ─── 크레딧 가드 (BIZ-10: 동적 단가) ──────────────────────────────────
     // 핀 처리 후 실제 생성될 비율 × count 로 비용 계산

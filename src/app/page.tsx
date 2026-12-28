@@ -81,7 +81,7 @@ const PLANS: LandingPlan[] = [
     badge: '인기',
     features: [
       `월 ${PLAN_CREDITS.pro}크레딧`,
-      '4K 해상도 (Nano Banana 3)',
+      '4K 썸네일 (Nano Banana 3)',
       'SMS + 카카오 공유 무제한',
       'HTML 상세페이지 내보내기',
       '무제한 내역 보관',
