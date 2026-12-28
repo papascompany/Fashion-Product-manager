@@ -24,12 +24,12 @@ import { readImageSize } from './image-size'
 import type { IImageGenProvider, ImageGenParams, ImageGenResult, AspectRatio, Resolution } from './types'
 
 // ─── Gemini 호출 타임아웃 ────────────────────────────────────────────────────
-// 실측(2026-12-28): 2K 약 16초, 4K 26~32초. 4K 는 응답 본문도 약 10MB 라 여유를 더 둔다.
-// 라우트 maxDuration(썸네일 180s, AI Fitting 120s·최대 2K) 안에 들어와야 한다.
+// 실측(2026-12-28): 2K 는 대개 13~28초지만 49초도 관측, 4K 26~32초. 4K 는 응답 본문도 약 10MB 라 여유를 더 둔다.
+// 라우트 maxDuration(썸네일 180s, AI Fitting 150s·최대 2K) 안에 들어와야 한다.
 
 const GEMINI_TIMEOUT_MS: Record<Resolution, number> = {
   '1K': 65_000,
-  '2K': 65_000,
+  '2K': 90_000,
   '4K': 110_000,
 }
 

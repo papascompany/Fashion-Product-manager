@@ -28,8 +28,8 @@ import { flattenErrorChain, reportProviderFailure } from '@/lib/api-balance'
 import { logEvent } from '@/lib/analytics'
 
 // Node Runtime — Storage 업로드 + Google SDK
-// 120s: 참조이미지 fetch(20s) + 3비율 병렬 Gemini(65s) + Storage업로드·DB기록(35s) 여유
-export const maxDuration = 120
+// 150s: 참조이미지 fetch(20s) + 3비율 병렬 Gemini(2K 90s) + Storage업로드·DB기록(40s) 여유
+export const maxDuration = 150
 
 // ─── 스키마 ─────────────────────────────────────────────────────────────────
 
