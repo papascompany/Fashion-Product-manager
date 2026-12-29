@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       style={{ fontFamily: "'Instrument Serif', 'Noto Serif KR', Georgia, serif" }}
     >
       <h1 className="text-4xl tracking-tight mb-2">개인정보처리방침</h1>
-      <p className="text-sm font-sans text-stone-500 mb-10">최종 수정일: 2026년 4월 19일</p>
+      <p className="text-sm font-sans text-stone-500 mb-10">최종 수정일: 2026년 12월 29일</p>
 
       <div className="space-y-8 font-sans text-sm leading-relaxed text-stone-700">
 
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
               </thead>
               <tbody className="divide-y divide-stone-100">
                 <tr><td className="px-4 py-2">Anthropic</td><td className="px-4 py-2">업로드 이미지</td><td className="px-4 py-2">AI 텍스트 생성</td></tr>
-                <tr><td className="px-4 py-2">Google</td><td className="px-4 py-2">업로드 이미지</td><td className="px-4 py-2">AI 이미지 생성</td></tr>
+                <tr><td className="px-4 py-2">Google</td><td className="px-4 py-2">업로드 이미지</td><td className="px-4 py-2">AI 이미지 분석 및 생성</td></tr>
                 <tr><td className="px-4 py-2">Supabase</td><td className="px-4 py-2">이메일, 생성 데이터</td><td className="px-4 py-2">데이터베이스 호스팅</td></tr>
                 <tr><td className="px-4 py-2">Toss Payments</td><td className="px-4 py-2">결제 정보</td><td className="px-4 py-2">결제 처리</td></tr>
                 <tr><td className="px-4 py-2">CoolSMS</td><td className="px-4 py-2">전화번호</td><td className="px-4 py-2">SMS 발송 (선택)</td></tr>
