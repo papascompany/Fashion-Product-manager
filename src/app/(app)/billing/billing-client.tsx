@@ -42,7 +42,7 @@ const PLANS: PlanRow[] = [
     period: '월',
     features: [
       FREE_PLAN_COPY,
-      '간편 모드 전용',
+      '간편 + 스튜디오 모드 체험',
       '1K 해상도',
       '생성 내역 7일 보관',
     ],

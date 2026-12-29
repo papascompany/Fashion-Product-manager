@@ -113,4 +113,40 @@ describe('T-08: CreditGuard', () => {
     expect(result.allowed).toBe(false)
     expect(result.reason).toMatch(/Pro|플랜|plan/i)
   })
+
+  /**
+   * 해상도와 무관한 텍스트 생성은 해상도 게이트를 타면 안 된다.
+   * (기본값 2K 가 적용돼 Free 의 모든 생성이 막혔던 회귀 방지)
+   */
+  it.each(['quick', 'studio_text', 'studio_text_refine'] as const)(
+    'Free 플랜 사용자도 %s 텍스트 생성이 허용되어야 한다',
+    async (operation) => {
+      const { checkCreditGuard } = await import('@/lib/credit-guard')
+      const result = await checkCreditGuard({
+        userId: 'test-user-id', operation, mockCreditsLeft: 4, mockPlan: 'free',
+      })
+      expect(result).toMatchObject({ allowed: true, creditsAfter: 3 })
+    },
+  )
+
+  it('Free 플랜 사용자는 1K 썸네일만 허용되어야 한다', async () => {
+    const { checkCreditGuard } = await import('@/lib/credit-guard')
+    const base = {
+      userId: 'test-user-id', operation: 'studio_thumbnail',
+      mockCreditsLeft: 3, mockPlan: 'free',
+    } as const
+    expect((await checkCreditGuard({ ...base, resolution: '1K' })).allowed).toBe(true)
+    expect((await checkCreditGuard({ ...base, resolution: '2K' })).code).toBe('PLAN_GATE')
+  })
+
+  it.each(['studio_fitting', 'detail_page'] as const)(
+    'Free 플랜 사용자는 %s 가 계속 차단되어야 한다',
+    async (operation) => {
+      const { checkCreditGuard } = await import('@/lib/credit-guard')
+      const result = await checkCreditGuard({
+        userId: 'test-user-id', operation, mockCreditsLeft: 99, mockPlan: 'free',
+      })
+      expect(result.code).toBe('PLAN_GATE')
+    },
+  )
 })
