@@ -322,7 +322,7 @@ export async function POST(request: NextRequest) {
           // Anthropic 잔액 부족
           userMessage = `[${stepLabel}] Anthropic Claude API 잔액이 부족합니다. ` +
             `https://console.anthropic.com/settings/billing 에서 충전하시거나, ` +
-            `Vercel env vars 의 MODEL_${stepLabel.toUpperCase()} 를 google:gemini-2.5-pro 로 전환하세요. ` +
+            `Vercel env vars 의 MODEL_${stepLabel.toUpperCase()} 를 google:gemini-3.8-flash 로 전환하세요. ` +
             `원본 에러: "${message.slice(0, 200)}"`
         } else if (/quota|rate.?limit.*exceeded.*free.?tier/i.test(message)) {
           // Google API 할당량 초과

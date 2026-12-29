@@ -44,7 +44,7 @@ export type AITask =
 
 export type AIProvider = 'anthropic' | 'google' | 'local'
 
-/** `provider:model-id` 형식 (예: "anthropic:claude-sonnet-4-5") */
+/** `provider:model-id` 형식 (예: "anthropic:claude-haiku-5-5") */
 export type ModelSpec = string
 
 // ─── 구조화 출력 스키마 (Zod) ───────────────────────────────────────────────

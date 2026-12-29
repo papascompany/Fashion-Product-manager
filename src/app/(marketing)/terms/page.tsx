@@ -28,7 +28,7 @@ export default function TermsPage() {
           <p>서비스는 다음의 기능을 제공합니다.</p>
           <ul className="list-disc pl-5 space-y-1 mt-2">
             <li>제품 이미지 AI 분석 및 상품명·홍보문구·상세설명 자동 생성</li>
-            <li>AI 이미지 생성 (Nano Banana 2 / Google Gemini 기반)</li>
+            <li>AI 이미지 생성 (Nano Banana 3 / Google Gemini 기반)</li>
             <li>SMS·카카오톡 공유 기능</li>
             <li>생성 콘텐츠 저장 및 이력 관리</li>
           </ul>
