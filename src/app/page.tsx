@@ -48,7 +48,7 @@ const PLANS: LandingPlan[] = [
     highlight: false,
     features: [
       `가입 시 ${FREE_INITIAL_CREDITS} 크레딧 제공`,
-      '간편 모드',
+      '간편 + 스튜디오 모드 체험',
       '1K 해상도',
       '7일 내역 보관',
     ],

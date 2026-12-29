@@ -23,7 +23,7 @@ const MODES = [
     id: 'studio' as StudioMode,
     title: '스튜디오 모드',
     subtitle: 'STUDIO MODE',
-    tag: '1~3분 · Pro',
+    tag: '1~3분',
     icon: Wand2,
     description: '원본 제품을 유지한 채 합성·연출컷을 생성하고 상세페이지, 카톡 공유까지',
     features: [

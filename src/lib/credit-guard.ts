@@ -64,6 +64,7 @@ export interface CreditGuardResult {
 export interface CreditGuardParams {
   userId: string
   operation: Operation
+  /** 이미지 생성 시 필수. 생략하면 해상도 게이트를 건너뛴다(텍스트 생성). */
   resolution?: Resolution
   /** 동적 비용 (Phase 4 D안 — AI Fitting 비율 개수별 차등) */
   creditsOverride?: number
@@ -124,7 +125,7 @@ export async function checkCreditGuard(
   const {
     userId,
     operation,
-    resolution = '2K',
+    resolution,
     creditsOverride,
     mockCreditsLeft,
     mockPlan,
@@ -194,12 +195,12 @@ export async function checkCreditGuard(
   }
 
   // 해상도 플랜 게이팅 (보안 규칙: 4K는 Pro 이상)
-  const allowedPlans = RESOLUTION_PLAN_GATE[resolution]
-  if (!allowedPlans.includes(plan)) {
+  // 이미지 생성만 resolution 을 넘긴다. 텍스트 생성에는 적용하지 않는다.
+  if (resolution && !RESOLUTION_PLAN_GATE[resolution].includes(plan)) {
     return {
       allowed: false,
       code: 'PLAN_GATE',
-      reason: `${resolution} 해상도는 Pro 이상 플랜에서만 사용 가능합니다.`,
+      reason: `${resolution} 해상도는 ${resolution === '4K' ? 'Pro' : 'Starter'} 이상 플랜에서만 사용 가능합니다.`,
       upgradeUrl: '/billing',
     }
   }
