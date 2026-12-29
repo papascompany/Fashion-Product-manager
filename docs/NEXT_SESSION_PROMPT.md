@@ -9,7 +9,9 @@
 
 > ✅ **이미지 모델 교체 (2026-12-28)** — `gemini-3.1-flash-image-preview` → **`gemini-nano-banana-3`**(`src/lib/ai/image/nano-banana2-provider.ts`, 클래스명은 유지). 6장면 비교: 평균 $0.0685(정식판 3.1-flash-image) → $0.0450, 8.9초 → 12.4초. preview 임시 계정 검증: 썸네일 2비율 200(14.0초), AI Fitting 3비율 200(32.4초, `maxDuration` 120초), 정리 후 행 수 일치. **AI Fitting 실생성은 이걸로 최초 확인**. ⚠️ 이용약관(`terms/page.tsx`)의 "Nano Banana 2" 표기는 고지 절차 판단이 필요해 그대로 둠(오너 결정).
 
-> ✅ **썸네일 기본 2K·4K 선택제 (2026-12-28, 오너 결정)** — 4장 기준 2K 3크레딧 / 4K 6크레딧(원가 추정 318원 / 654원, 환율 1,334원). 단가·상한의 정본은 `src/lib/plan-settings-shared.ts`(`thumbnailCredits`, `capResolution`, `MAX_THUMBNAILS_PER_REQUEST`)이고 화면 표시와 서버 차감이 같이 쓴다. `app_settings.plan_resolution` 은 이제 **플랜별 상한**이다. 썸네일은 요청당 최대 4장, AI Fitting 은 비율 최대 6개. preview 검증: 기본 4장 -3, 4K 4장 -6, 초과 요청 400·차감 0, Starter 의 4K 요청은 2K 로 하향, 실제 화면에서 4K 선택→생성 정상. ⚠️ Free 는 가입 크레딧 3개인데 스튜디오 1회가 텍스트 1 + 썸네일 3 = 4 라 **첫 생성에서 썸네일이 나오지 않는다**(기존 동작, 이제 화면에 안내됨) → 정책 결정 필요. 상단 메뉴의 크레딧 숫자는 생성 후 새로고침해야 갱신된다(기존 동작).
+> ✅ **무료 가입 크레딧 3 → 4 (2026-12-29, 오너 결정)** — 스튜디오 1회(텍스트 1 + 썸네일 3)를 무료로 끝까지 써볼 수 있게 함. 신규 가입만 적용, 기존 잔액은 그대로. 지급은 DB 트리거 `handle_new_user()`(마이그레이션 **025**, 오너 적용, 임시 가입으로 4개 지급 확인)가 하고, 화면·약관 숫자는 `PLAN_CREDITS.free` 에서 온다 → **둘을 항상 함께 바꿀 것.** 약관의 "월 3크레딧"은 실제(가입 시 1회)와 달라 정정했다.
+
+> ✅ **썸네일 기본 2K·4K 선택제 (2026-12-28, 오너 결정)** — 4장 기준 2K 3크레딧 / 4K 6크레딧(원가 추정 318원 / 654원, 환율 1,334원). 단가·상한의 정본은 `src/lib/plan-settings-shared.ts`(`thumbnailCredits`, `capResolution`, `MAX_THUMBNAILS_PER_REQUEST`)이고 화면 표시와 서버 차감이 같이 쓴다. `app_settings.plan_resolution` 은 이제 **플랜별 상한**이다. 썸네일은 요청당 최대 4장, AI Fitting 은 비율 최대 6개. preview 검증: 기본 4장 -3, 4K 4장 -6, 초과 요청 400·차감 0, Starter 의 4K 요청은 2K 로 하향, 실제 화면에서 4K 선택→생성 정상. 상단 메뉴의 크레딧 숫자는 생성 후 새로고침해야 갱신된다(기존 동작).
 
 > ✅ **해상도 과대 표시 수정 (2026-12-28)** — 해상도를 프롬프트 문장으로만 보내 전 플랜이 약 1K 로 출력되던 문제. `generationConfig.imageConfig` 로 전달하고 DB `width/height` 에는 파일의 실제 크기를 기록한다(이전 행의 값은 요청값이라 실제와 다름, 보정 안 함). 운영 DB `app_settings.plan_resolution` 이 Pro 를 `2K` 로 덮어쓰고 있어 `4K` 로 변경(복구: `/admin/settings` 에서 Pro 2K). preview 실측(1:1): Free 1024, Starter 2048, Business 4096, 4비율 4K 30.2초. **AI Fitting 과 상세페이지 컷은 최대 2K**. 4K 는 장당 약 8~10MB. 요금 정책은 위 항목에서 확정.
 
@@ -71,9 +73,9 @@
 - (삭제 완료) `feat/master-reference-set`·`fix/provider-error-cause` — main 머지 후 로컬·원격 삭제. 복구 필요 시 `git branch <name> 482f6a8` / `0d3146e`.
 - (삭제 완료) `audit-immediate-thisweek`·`feat/detail-page-engine` — main 에 머지 후 로컬·원격 삭제. 복구 필요 시 `git branch <name> e14a958` / `432628a`.
 
-**적용된 마이그레이션 (prod DB)**: 001~012(기존) + **013·014·015·016** + **017**(generations detail_page) + **018·019**(가드 수정) + **023**(크레딧 RPC 잠금 — 오너 적용, prod 9/9 검증) + **024**(is_admin banned 반영 — 오너 적용, prod 3/3 검증).
+**적용된 마이그레이션 (prod DB)**: 001~012(기존) + **013·014·015·016** + **017**(generations detail_page) + **018·019**(가드 수정) + **023**(크레딧 RPC 잠금 — 오너 적용, prod 9/9 검증) + **024**(is_admin banned 반영 — 오너 적용, prod 3/3 검증) + **025**(무료 가입 크레딧 4 — 오너 적용, 신규 가입 지급 확인).
 - **적용 여부 미확인 (2026-12-15)**: **020**(shares token/revoked_at — 코드는 아직 미사용, 미적용이어도 공유 게이트는 기존 컬럼만 써서 동작) · **022**(마지막 활성 관리자 보호 트리거 — 미적용이면 admin 동시 상호 강등 TOCTOU 가 열려 있음) · **021**(c23fa28 에서 "불필요했다"고 판정 — 적용 불필요).
-- 레포의 마이그레이션 파일은 **024까지**. 다음 신규 마이그레이션은 **025부터**.
+- 레포의 마이그레이션 파일은 **025까지**. 다음 신규 마이그레이션은 **026부터**.
 
 ## 3. 완료된 내역 — 상세페이지 생성 엔진 (feat/detail-page-engine)
 목표: **1페이지 버티컬 상세페이지를 디자이너급 퀄리티로 자동 생성**. 설계 정본: `docs/DETAIL_PAGE_ENGINE_PRD.md`. 목업: `docs/mockups/detail-page-*.html`.
@@ -119,7 +121,7 @@
 **E2E 재실행 레시피**: Vercel MCP `get_access_to_vercel_url`(⚠️ `_vercel_jwt` 는 배포 단위 — 새 배포마다 재발급) → `vercel env pull` 로 서비스 키(사용 후 삭제) → Admin `generate_link`(magiclink)→`verify` 로 세션(비밀번호 미사용) → `sb-<ref>-auth-token` base64-JSON 쿠키로 API 호출. UI 검증은 같은 쿠키를 브라우저에 `document.cookie` 로 주입.
 
 **스모크 계정 만드는 법 (매번 새로 만들고, 끝나면 지운다)**:
-1. Admin API 로 사용자 생성(`POST /auth/v1/admin/users`, `email_confirm:true`) → `user_profiles` 자동 생성(free/3크레딧) → 서비스 키로 plan/credits PATCH.
+1. Admin API 로 사용자 생성(`POST /auth/v1/admin/users`, `email_confirm:true`) → `user_profiles` 자동 생성(free/4크레딧) → 서비스 키로 plan/credits PATCH.
 2. `projects` INSERT(`mode:'studio'`, `status:'processing'`, `product_image_url`).
 3. 편집기 화면까지 가려면 `generations` 에 **naming·tagline·description(payload.description 문자열)** 이 있어야 복원된다(`analyze` 는 선택). 패널을 띄우려면 `payload.detailPageSections` 에 빈 `shotSlot` 이 있는 섹션(gallery/lookbook)을 포함.
 4. 정리: storage 객체 → thumbnails → generations → usage_events → ai_fittings → projects → auth 사용자 순으로 삭제.
@@ -145,7 +147,7 @@
 - 병렬 서브에이전트 ~12 동시 → rate/session limit. **3~4 동시 배치**, 배치 간 sequential. Workflow resume 는 캐시 재생.
 - 파일 소유권 분리 + **정확한 공유 계약**(export 시그니처·필드명 verbatim) 명시 → 병렬 코드 함께 컴파일.
 - 돈/RLS/인증 코드는 **머지 전 적대검증 리뷰 필수**. 컷 생성 신기능은 기존 크레딧 경로 재사용으로 리스크 회피(이번 Phase 2 방식).
-- 마이그레이션 번호: **024까지 사용됨 — 새 마이그레이션은 025부터.**
+- 마이그레이션 번호: **025까지 사용됨 — 새 마이그레이션은 026부터.**
 - **Supabase 는 public 함수를 default privileges 로 anon·authenticated 에 역할별 자동 부여한다.** `REVOKE ... FROM PUBLIC` 으로는 anon 이 막히지 않는다 — 반드시 `REVOKE ... FROM anon` 을 명시(023 에서 anon 키만으로 크레딧 발행·소각이 가능했던 원인).
 - **`@supabase/ssr` 의 `createServerClient` 는 service_role 키를 줘도 쿠키 세션이 있으면 사용자 JWT 로 나간다.** admin 클라이언트는 `supabase-js createClient` + 세션 비활성화로 만든다(c23fa28). RLS 를 걷는 변경이므로 호출처가 스스로 행을 좁히는지 전수 확인.
 - **PostgREST 는 uuid 를 대문자·중괄호·하이픈 생략형도 같은 값으로 본다.** JS 문자열 비교(`targetId === admin.userId`)로 만든 가드는 대문자 UUID 로 우회된다 — `z.string().uuid()` 검증 + 소문자 정규화.
