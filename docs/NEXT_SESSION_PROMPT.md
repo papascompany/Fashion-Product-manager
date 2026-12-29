@@ -1,13 +1,15 @@
-# 다음 세션 시작 프롬프트 (2026-12-15 갱신 · 배포 감사 조치·변형별 AI Fitting 반영 시점)
+# 다음 세션 시작 프롬프트 (2026-12-29 갱신 · 모델 교체·해상도 선택제·무료 플랜 복구 반영 시점)
 
 > 새 세션 첫 메시지로 "docs/NEXT_SESSION_PROMPT.md 읽고 이어서 진행" 이라고 지시하세요.
 
-> 🟢 **현재 상태 (2026-12-17 확인)** — **`main = 8e3818e` = prod 배포 READY**(Vercel `dpl_FRhnaR4HkQxtLhmkS1xyRqu1V3L2`). GitHub Actions CI(tsc·test·lint) main 최근 2회 **success**. 로컬 main = origin/main, 미커밋 변경 없음.
-> 8/29 이후 작업(배포 감사 조치·admin 보강·크레딧 RPC 잠금·변형별 AI Fitting·운영 알람·KST 고정·CI 복구)은 **§8** 에 정리. 남은 일은 **§4** 가 정본.
+> 🟢 **현재 상태 (2026-12-29 확인)** — **`main = 7f94fb3` = prod 배포 완료**, GitHub Actions CI **success**(이 문서 갱신 커밋은 그 뒤에 온다). 로컬 vitest 66/66. 12-17~12-29 에 LLM·이미지 모델 교체, 해상도 실출력, 4K 선택제, 무료 가입 4크레딧, 무료 회원 생성 차단 버그 수정, 모델 표기 정정을 모두 prod 에 반영했다.
+> 8/30 이후 작업 이력은 **§8** 에 정리. 남은 일은 **§4** 가 정본.
 > ⚠️ 이 문서 아래쪽 §2~§7 의 "main = e18d4d6" 서술은 2026-08-29 시점 기록이다. 현재 사실은 이 배너와 §2·§4·§8 을 따른다.
 > ⚠️ 루트의 `status.json` 은 2026-04 Sprint 0 기록으로 **갱신되지 않은 문서**다 — 상태 판단에 쓰지 말 것.
 
-> ✅ **이미지 모델 교체 (2026-12-28)** — `gemini-3.1-flash-image-preview` → **`gemini-nano-banana-3`**(`src/lib/ai/image/nano-banana2-provider.ts`, 클래스명은 유지). 6장면 비교: 평균 $0.0685(정식판 3.1-flash-image) → $0.0450, 8.9초 → 12.4초. preview 임시 계정 검증: 썸네일 2비율 200(14.0초), AI Fitting 3비율 200(32.4초, `maxDuration` 120초), 정리 후 행 수 일치. **AI Fitting 실생성은 이걸로 최초 확인**. ⚠️ 이용약관(`terms/page.tsx`)의 "Nano Banana 2" 표기는 고지 절차 판단이 필요해 그대로 둠(오너 결정).
+> ✅ **이미지 모델 교체 (2026-12-28)** — `gemini-3.1-flash-image-preview` → **`gemini-nano-banana-3`**(`src/lib/ai/image/nano-banana2-provider.ts`, 클래스명은 유지). 6장면 비교: 평균 $0.0685(정식판 3.1-flash-image) → $0.0450, 8.9초 → 12.4초. preview 임시 계정 검증: 썸네일 2비율 200(14.0초), AI Fitting 3비율 200(32.4초, `maxDuration` 은 이후 150초로 상향), 정리 후 행 수 일치. **AI Fitting 실생성은 이걸로 최초 확인**. 이용약관의 "Nano Banana 2" 표기는 12-29 에 정정(아래 항목).
+
+> ✅ **모델 표기·방침 정정 (2026-12-29, 오너 승인)** — 스튜디오 하단 "Text & Vision" → `Claude Haiku 5.5 · Gemini 3.5 Flash-Lite`, 이용약관 → Nano Banana 3, 개인정보처리방침의 Google 이용 목적 → "AI 이미지 분석 및 생성". 약관·방침의 최종 수정일도 12-29 로 변경. **회원 대상 변경 공지는 하지 않았고 필요 여부는 법률 검토 대상(오너).** `router.ts` 의 모델을 바꾸면 스튜디오 하단 표기와 방침의 제공 목적도 함께 확인할 것.
 
 > ✅ **무료 회원 생성 전면 차단 버그 수정 (2026-12-29)** — `checkCreditGuard` 가 `resolution` 생략 시 2K 로 간주해, 텍스트 생성까지 Free 에서 402(PLAN_GATE)로 막혔다. 초기 커밋(`fec0a1c`, 2026-04-18)부터 있던 기본값이라 **그동안 Free 는 간편 모드도 쓸 수 없었다.** 이제 이미지 생성이 해상도를 넘길 때만 검사한다 → **새 이미지 라우트는 `resolution` 을 반드시 넘길 것**(생략하면 해상도 제한이 없다). 그동안의 검증이 놓친 이유: 임시 계정의 등급·크레딧을 올려서 시험했다. 무료 흐름은 **가입 직후 상태 그대로** 시험할 것.
 
@@ -19,7 +21,7 @@
 
 > ✅ **Gemini 402 해소 (2026-12-28)** — 원인: 키 `...nr6E`(`yohan@papascompany.co.kr` · `gen-lang-client-0513131840`)의 결제 계정에 선불 결제가 설정되지 않았던 것. 오너가 설정한 뒤 같은 키로 실호출 검증: 이미지 `gemini-3.1-flash-image-preview` 200(763KB), analyze·naming·tagline(`gemini-3.5-flash-lite`)·description(`gemini-3.8-flash`) 4건 PASS. **prod 썸네일 API 도 검증 완료** — 임시 계정으로 `/api/generate/thumbnail` 200(9.5초)·실이미지 746KB·크레딧 3→2·usage_events 기록 확인 후 임시 계정·프로젝트·이미지 전부 삭제(전후 행 수 일치). 화면 버튼 클릭은 미수행. 선불이라 잔액이 소진되면 402 가 재발한다. ⚠️ zsh 에서 `$M:generateContent` 는 변수 수정자로 해석돼 URL 이 깨지고 본문 없는 404 가 난다 → `${M}:generateContent` 로 쓸 것.
 
-> ✅ **LLM 모델 비용 우선 전환 (2026-12-17, main `8e3818e` 머지·prod 배포 READY·CI success)** — 이전 기본값 `claude-sonnet-4-5`(2026-11-30 종료)·`gemini-2.5-flash/pro`(2026-12-01 종료, 자동 라우팅)를 교체. 기본 조합: analyze `gemini-3.5-flash-lite`→`claude-haiku-5-5` · naming/tagline `claude-haiku-5-5`→`gemini-3.5-flash-lite` · description/detail_page `claude-haiku-5-5`→`gemini-3.8-flash`. `src/lib/ai/router.ts` 에 모델별 보정 middleware(Claude: `structuredOutputMode:'outputFormat'`+`effort:'low'` / Gemini 3+: `thinkingLevel:'low'` / 출력 상한 하한 4096). 이유: 설치된 `@ai-sdk/anthropic` 3.0.77 이 `claude-haiku-5-5` 를 모르는 모델로 보고 json 도구 강제 호출로 보내며, `thinking: disabled` 는 전송하지 않고 버린다. 실 API 스모크: Haiku 5.5 로 naming·tagline·description·analyze 4건 PASS(Gemini 는 2026-12-28 4건 PASS). prod 의 `MODEL_*` 8개(Sensitive, 지원 종료 모델을 가리키던 값)는 오너 승인으로 **머지 직전 삭제** — 이제 모든 환경에서 `router.ts` 기본값이 단일 정본이다(모델을 바꾸려면 코드를 고치거나 `MODEL_<TASK>` env 를 새로 넣는다). prod 런타임 실생성 확인은 아직 안 함(로그인 필요) — 다음 스튜디오 사용 시 상품명·상세설명이 정상 생성되는지 확인. ⚠️ 로컬 셸에 `ANTHROPIC_BASE_URL` 이 잡혀 있으면 `@ai-sdk/anthropic` 이 `/v1` 없는 URL 로 404 를 낸다 — 로컬 스모크는 `env -u ANTHROPIC_BASE_URL` 로 실행.
+> ✅ **LLM 모델 비용 우선 전환 (2026-12-17, main `8e3818e` 머지·prod 배포 READY·CI success)** — 이전 기본값 `claude-sonnet-4-5`(2026-11-30 종료)·`gemini-2.5-flash/pro`(2026-12-01 종료, 자동 라우팅)를 교체. 기본 조합: analyze `gemini-3.5-flash-lite`→`claude-haiku-5-5` · naming/tagline `claude-haiku-5-5`→`gemini-3.5-flash-lite` · description/detail_page `claude-haiku-5-5`→`gemini-3.8-flash`. `src/lib/ai/router.ts` 에 모델별 보정 middleware(Claude: `structuredOutputMode:'outputFormat'`+`effort:'low'` / Gemini 3+: `thinkingLevel:'low'` / 출력 상한 하한 4096). 이유: 설치된 `@ai-sdk/anthropic` 3.0.77 이 `claude-haiku-5-5` 를 모르는 모델로 보고 json 도구 강제 호출로 보내며, `thinking: disabled` 는 전송하지 않고 버린다. 실 API 스모크: Haiku 5.5 로 naming·tagline·description·analyze 4건 PASS(Gemini 는 2026-12-28 4건 PASS). prod 의 `MODEL_*` 8개(Sensitive, 지원 종료 모델을 가리키던 값)는 오너 승인으로 **머지 직전 삭제** — 이제 모든 환경에서 `router.ts` 기본값이 단일 정본이다(모델을 바꾸려면 코드를 고치거나 `MODEL_<TASK>` env 를 새로 넣는다). prod 실생성은 **2026-12-29 확인 완료**(임시 무료 계정으로 스튜디오·간편 모드 모두 완료). ⚠️ 로컬 셸에 `ANTHROPIC_BASE_URL` 이 잡혀 있으면 `@ai-sdk/anthropic` 이 `/v1` 없는 URL 로 404 를 낸다 — 로컬 스모크는 `env -u ANTHROPIC_BASE_URL` 로 실행.
 
 > ✅ **P0 해소 (2026-08-28) — 이미지 생성 복구 완료**
 > 증상은 prod·preview 양쪽 Gemini 이미지 모델 429 `RESOURCE_EXHAUSTED / FreeTier limit: 0` 이었으나,
@@ -56,20 +58,20 @@
 ## 1. 레포·배포·검증 환경 (필수 사실 — 2026-07-17 재검증)
 - 레포: **`github.com/papascompany/Fashion-Product-manager`**. **git push → Vercel 자동 배포 정상.**
 - Vercel: project `prj_yckqBCyzuikioKvgHzJn1lMHWSwH`, team `team_dOpgsAqfLyl4qNlVgSiFVm6B`(slug `yohans-projects-de3234df`), prod alias `productcraft-ai.vercel.app`.
-- 스택: Next.js **16.2.9**(App Router, Turbopack) · React 19.2 · Vercel AI SDK v6 · Supabase · pnpm v10.33. AI: Claude(주)+Gemini. 이미지: Nano Banana 2 (`gemini-3.1-flash-image-preview`).
-- ✅ (2026-12-15 갱신) **로컬 `node_modules` 설치됨 · Node v26.13.1**(`engines.node = 26.x`, `packageManager = pnpm@10.33.4`). CI 와 같은 명령(`tsc --noEmit` · `test:run` · `lint`)을 로컬에서 돌릴 수 있다(2026-10-28 실행 기록: vitest 27/27).
+- 스택: Next.js **16.2.9**(App Router, Turbopack) · React 19.2 · Vercel AI SDK v6 · Supabase · pnpm v10.33. AI: 분석 `gemini-3.5-flash-lite` · 텍스트 `claude-haiku-5-5`(정본 `src/lib/ai/router.ts`). 이미지: Nano Banana 3 (`gemini-nano-banana-3`).
+- ✅ (2026-12-15 갱신) **로컬 `node_modules` 설치됨 · Node v26.13.1**(`engines.node = 26.x`, `packageManager = pnpm@10.33.4`). CI 와 같은 명령(`tsc --noEmit` · `test:run` · `lint`)을 로컬에서 돌릴 수 있다(2026-12-29: vitest 66/66, eslint 오류 0·기존 경고 3).
 - **배포 경로는 Vercel Git Integration 단일 경로**(main push → Production, 브랜치/PR → Preview). `.github/workflows/deploy.yml` 은 이름과 달리 **CI 검증 전용**(배포 스텝 제거, 2026-08-30). 함수 리전 **icn1(서울)**, Skew Protection 12h, `vercel.json` cron 으로 `/api/health/db` 12시간마다 keep-alive(`CRON_SECRET` 설정 시 Bearer 검증).
 - (이전 기록) 백엔드 의존 동작은 Vercel preview 빌드로 런타임 검증: 브랜치 push → Vercel MCP `list_deployments` 로 READY/ERROR 확인(ERROR면 `get_deployment_build_logs`). 의존성 추가 시 `pnpm install --lockfile-only` 후 lockfile 커밋(CI=--frozen-lockfile).
 - ✅ **Vercel CLI 재인증 완료**(2026-07-17 확인: `vercel whoami`=papas-yohan). `vercel env pull` 사용 가능 — 스크래치 디렉터리에 `.vercel/project.json`(위 orgId/projectId) 만들고 pull. **받은 env 파일은 사용 후 즉시 삭제.**
 - ⚠️ **레포의 `.env.local` 은 ProductCraft 가 아님** — `aigvfqplnlzcyvacnien` 은 다른 앱(북에디터류) DB. 실제 값은 Vercel env 가 정본.
-- ⚠️ **연결된 Supabase MCP 조직에 ProductCraft 프로젝트 없음**(mystory/storige/bookmoa 만) → SQL/restore 는 MCP 불가, Admin API(서비스 키) 또는 오너 대시보드로.
-- ⚠️ **Supabase CLI 미연동** → 마이그레이션은 콘솔 SQL Editor 수동 적용.
+- ⚠️ **연결된 Supabase MCP 조직에 ProductCraft 프로젝트 없음**(2026-12-29: storige/printy/bookmoa 만) → SQL/restore 는 MCP 불가, Admin API(서비스 키) 또는 오너 대시보드로.
+- ⚠️ **Supabase CLI 는 다른 계정으로 로그인됨**(sharesnap/cardcraft-ai 만 보임) → 마이그레이션은 콘솔 SQL Editor 수동 적용.
 - Preview 는 **Vercel Deployment Protection** 활성 — 접근은 Vercel MCP `get_access_to_vercel_url` 로 `_vercel_share` 링크 발급 → 쿠키 교환(`_vercel_jwt`).
 - fashion-curation 톤 단일진실 2곳: `.claude/skills/fashion-curation-copy/SKILL.md` + `src/lib/prompts/fashion-curation-style.ts`.
-- 커밋 트레일러: 현재 활성 모델 기준(하드코딩하지 말 것 — 최근 커밋은 Opus 5.5 / Sonnet 5.5 트레일러). 커밋/푸시는 요청 시에만(단, preview 빌드 검증 목적 push 는 이 문서가 정의한 절차로 허용).
+- 커밋 트레일러: 현재 활성 모델 기준(하드코딩하지 말 것 — 2026-12-29 커밋은 Opus 5.6). 커밋/푸시는 요청 시에만(단, preview 빌드 검증 목적 push 는 이 문서가 정의한 절차로 허용).
 
 ## 2. 브랜치 현황
-- **`main` = `14f1a27`** (2026-12-15 확인) — 아래 `e18d4d6` 까지의 내용 + §8 의 8/30~11/21 작업 전부 반영, **prod 배포 READY**. 정본.
+- **`main` = `7f94fb3`** (2026-12-29 확인) — §8 의 작업 전부 반영, **prod 배포 완료**. 정본. 12월 작업 브랜치는 모두 머지 후 로컬·원격 삭제.
 - 머지 완료 잔여 브랜치(로컬·원격 존재): `feat/fitting-variants`(→`e7230a2`) · `fix/ci-router-mock`(→`253f790`) · `fix/history-hydration`(→`a5525f8`). 삭제는 오너 확인 후.
 - (2026-08-29 시점) **`main` = `e18d4d6`** — 감사 브랜치 + 상세페이지 엔진 Phase 1+2 + **마스터 레퍼런스 세트** + **provider cause 보존** 전부 반영, **prod 배포 완료·런타임 검증 완료**.
 - (삭제 완료) `feat/master-reference-set`·`fix/provider-error-cause` — main 머지 후 로컬·원격 삭제. 복구 필요 시 `git branch <name> 482f6a8` / `0d3146e`.
@@ -123,25 +125,27 @@
 **E2E 재실행 레시피**: Vercel MCP `get_access_to_vercel_url`(⚠️ `_vercel_jwt` 는 배포 단위 — 새 배포마다 재발급) → `vercel env pull` 로 서비스 키(사용 후 삭제) → Admin `generate_link`(magiclink)→`verify` 로 세션(비밀번호 미사용) → `sb-<ref>-auth-token` base64-JSON 쿠키로 API 호출. UI 검증은 같은 쿠키를 브라우저에 `document.cookie` 로 주입.
 
 **스모크 계정 만드는 법 (매번 새로 만들고, 끝나면 지운다)**:
-1. Admin API 로 사용자 생성(`POST /auth/v1/admin/users`, `email_confirm:true`) → `user_profiles` 자동 생성(free/4크레딧) → 서비스 키로 plan/credits PATCH.
+1. Admin API 로 사용자 생성(`POST /auth/v1/admin/users`, `email_confirm:true`) → `user_profiles` 자동 생성(free/4크레딧) → 필요할 때만 서비스 키로 plan/credits PATCH. **무료 흐름을 확인할 때는 PATCH 하지 말 것**(무료 차단 버그를 8개월간 놓친 이유).
 2. `projects` INSERT(`mode:'studio'`, `status:'processing'`, `product_image_url`).
 3. 편집기 화면까지 가려면 `generations` 에 **naming·tagline·description(payload.description 문자열)** 이 있어야 복원된다(`analyze` 는 선택). 패널을 띄우려면 `payload.detailPageSections` 에 빈 `shotSlot` 이 있는 섹션(gallery/lookbook)을 포함.
-4. 정리: storage 객체 → thumbnails → generations → usage_events → ai_fittings → projects → auth 사용자 순으로 삭제.
+4. 화면에서 생성하면 원본이 `product-images/<user.id>/` 에 올라가고 파이프라인이 프로젝트를 따로 만든다 → 그 사용자의 프로젝트와 파일을 모두 조회해 지운다. 시작 전후 행 수를 비교할 것(2026-12-29 기준 user_profiles 2 · projects 178 · thumbnails 12 · usage_events 198 · ai_fittings 11).
+5. 정리: storage 객체 → thumbnails → generations → usage_events → ai_fittings → projects → auth 사용자 순으로 삭제.
 
-## 4. 예정 내역 (우선순위 순 — 2026-12-15 갱신)
+## 4. 예정 내역 (우선순위 순 — 2026-12-29 갱신)
 0. **마이그레이션 020·022 prod 적용 여부 확인** — 오너 대시보드 SQL Editor 에서 `select tgname from pg_trigger where tgrelid = 'public.user_profiles'::regclass;`(022 트리거 `user_profiles_last_admin_guard` 존재) · `select column_name from information_schema.columns where table_name='shares';`(020 의 token/revoked_at). 미적용이면 022 우선 적용(TOCTOU 차단) 후 §8 의 검증 방식으로 확인.
-1. **잔여 런타임 검증** — ① **AI Fitting 실생성 1회**(모델 사진 필요 — `shotVariant`·모델락·컷 세트 일관성) ② **변형별 다중 합성**(10/28, 프리뷰 로그인 화면 검증은 커밋에 기록 없음 — 변형 2개 이상·402 중단·ZIP 다운로드·상세설명 문단 사이 사진 배치) ③ **운영 알람 실제 발송**(`SLACK_ALERT_WEBHOOK_URL`·`RESEND_API_KEY`·`ALERT_EMAIL_FROM`·`ALERT_EMAIL_TO` 설정 후). 패널 UI 클릭-스루는 2026-08-08 완료(§3 참조).
-2. ⚠️ **결제 오픈 전 필수** — Toss 키(코드 기준 이름: **`TOSS_SECRET_KEY` · `NEXT_PUBLIC_TOSS_CLIENT_KEY`**, 8/30 정정)가 **모든 Vercel 환경에 미설정**(8/29 기록 기준, 이후 설정 기록 없음)이라 Toss webhook 핸들러는 fail-closed(요청 거부)이며 스모크 불가. 015 RPC 레벨(멱등성·금액·취소)은 검증 완료. `/api/payments/prepare` 는 8/30 `createAdminClient` 수정 전까지 **전 사용자 100% 실패** 상태였고 수정 후 200 확인. 결제 오픈 시 secret 설정 → prepare·webhook 스모크 필수. `credit_purchase` 이벤트는 webhook 이 userId 를 몰라 현재 dev 콘솔 전용(→ `apply_payment_event` 가 user_id 반환하면 DB 기록 전환 가능).
+1. **잔여 런타임 검증** — ① AI Fitting 기본 실생성은 2026-12-28 확인 완료, **`shotVariant`·모델락·컷 세트 일관성은 미확인** ② **변형별 다중 합성**(10/28, 프리뷰 로그인 화면 검증은 커밋에 기록 없음 — 변형 2개 이상·402 중단·ZIP 다운로드·상세설명 문단 사이 사진 배치) ③ **운영 알람 실제 발송**(`SLACK_ALERT_WEBHOOK_URL`·`RESEND_API_KEY`·`ALERT_EMAIL_FROM`·`ALERT_EMAIL_TO` 설정 후) ④ **카카오톡 실제 공유**(축소본 이미지 URL 200 만 확인) ⑤ 스튜디오 **재생성 버튼 실행**(크레딧 표시까지만 확인). 패널 UI 클릭-스루는 2026-08-08 완료(§3 참조).
+2. ⚠️ **결제 오픈 전 필수** — Toss 키(코드 기준 이름: **`TOSS_SECRET_KEY` · `NEXT_PUBLIC_TOSS_CLIENT_KEY`**, 8/30 정정)가 **모든 Vercel 환경에 미설정**(2026-12-29 Vercel env 목록으로 재확인)이라 Toss webhook 핸들러는 fail-closed(요청 거부)이며 스모크 불가. 015 RPC 레벨(멱등성·금액·취소)은 검증 완료. `/api/payments/prepare` 는 8/30 `createAdminClient` 수정 전까지 **전 사용자 100% 실패** 상태였고 수정 후 200 확인. 결제 오픈 시 secret 설정 → prepare·webhook 스모크 필수. `credit_purchase` 이벤트는 webhook 이 userId 를 몰라 현재 dev 콘솔 전용(→ `apply_payment_event` 가 user_id 반환하면 DB 기록 전환 가능).
 3. **오너 결정 3건** — ① 크레딧 번들 단가(**동적 단가 반영 후 9컷 ≈ 9~13크레딧** — 재산정 필요) ② 세리프 라이선스(OFL Fraunces/Noto Serif KR vs 상용; 현재 system fallback) ③ 쿠팡 대표컷(1000×1000) 파이프·설명컷 기본값·테마 출시 우선순위·AI 고지 법무.
 4. **render-service VPS 실배포** (오너 또는 SSH 지시) — `render-service/README.md`: docker build/run(RENDER_TOKEN) → Vercel env 2개 등록. 미배포여도 클라이언트 폴백으로 무해.
 5. **Phase 2 심화** — ~~상품 마스터 레퍼런스 세트~~(8/29 main 반영 완료), A컷 자동선별·카피↔이미지 페어링.
 6. **편집기 개선** — material 셀 인라인 편집(현 read-only).
 7. **Phase 3 백로그** — 공유 웹뷰 스크롤 리빌·키네틱 헤드라인, 컷 QC 대시보드(상품 보존율/컬러 매칭), 3D 프리뷰.
-8. **Supabase pause 재발 방지** — 8/30 `vercel.json` cron keep-alive(`/api/health/db`, 12시간) 추가로 코드 측 조치 완료. `CRON_SECRET` 설정 여부·cron 실행 로그는 미확인. 유료 전환은 오너 판단.
-9. **오너 잔여 조치(8/28 P0 배너)** — 노출 경고 Gemini 키(`...FgYM`) 회전 · Development env Sensitive 전환 · 옛 free-tier 키 폐기. 이후 처리 기록 없음.
+8. **Supabase pause 재발 방지** — 8/30 `vercel.json` cron keep-alive(`/api/health/db`, 12시간) 추가로 코드 측 조치 완료. `CRON_SECRET` 은 미설정(2026-12-29 확인), cron 실행 로그는 미확인. 유료 전환은 오너 판단.
+9. **오너 잔여 조치(8/28 P0 배너)** — 노출 경고 Gemini 키(`...FgYM`) 회전 · Development env Sensitive 전환 · 옛 free-tier 키 폐기. 이후 처리 기록 없음. **추가(2026-12-29)**: `ANTHROPIC_API_KEY`·`SUPABASE_SERVICE_ROLE_KEY` 가 Vercel 에서 값을 읽을 수 있는 상태(`readable-secret` 경고) → Production/Preview 는 Sensitive 로 재등록 권장 · Gemini 선불 잔액 알림 또는 자동 충전 설정(무료 가입자당 이미지 원가 최대 약 230원 발생) · 약관·방침 변경 공지 필요 여부 법률 검토.
 10. **남은 low 발견 (c23fa28 감사, 별건)** — 2026-12-15 코드 확인: `src/lib/supabase/server.ts` 에 `server-only` 가드 없음 · `select('*')` 1곳 잔존 · ai-fitting 이미지 URL fetch 의 DNS rebinding(SSRF) 방어 여부 미확인. (audit_log 결과 미검사·admin 영향 행 수·자기정지·마지막 admin 가드는 8/31 해소)
 11. **ai-fitting 응답 계약** — 결제/쿼터 실패 시 여전히 500(thumbnail 은 503 `BILLING_REQUIRED`). 맞출지 결정 필요(§7).
 12. **머지 완료 브랜치 3개 정리**(§2) · 루트 `status.json` 폐기 또는 갱신.
+13. **화면 개선** — 상단 메뉴의 크레딧 숫자가 생성 후 새로고침해야 갱신된다.
 
 > ✅ 정리 완료(2026-08-08): 머지된 두 브랜치 삭제(로컬·원격) · 스모크 픽스처 전부 삭제 · 결제 테스트 데이터 0행.
 
@@ -242,7 +246,7 @@ API 레벨은 §3 "E2E 재실행 레시피", UI 레벨은 같은 절의 쿠키 �
 
 ---
 
-## 8. ✅ 2026-08-30 ~ 11-21 완료 내역 (전부 main 반영·prod 배포)
+## 8. ✅ 2026-08-30 ~ 12-29 완료 내역 (전부 main 반영·prod 배포)
 
 | 날짜 | 머지/커밋 | 내용 | 검증 기록 |
 |---|---|---|---|
@@ -256,5 +260,12 @@ API 레벨은 §3 "E2E 재실행 레시피", UI 레벨은 같은 절의 쿠키 �
 | 10-28 | `253f790` (fix/ci-router-mock) | main CI 복구 — `tests/setup.ts` router mock 을 실제 export(`resolveModels`·`runWithFallback`)에 맞춤 + ai-fitting 패널 lint 에러 | 로컬 vitest 27/27, CI success |
 | 10-28 | `e7230a2` (feat/fitting-variants) | **색상·디자인 변형별 AI Fitting 다중 합성**(최대 6변형, lockSeed 공유, 402 시 중단) · 결과·썸네일 ZIP 일괄 다운로드 · 상세설명 문단 사이 사진 자동 배치(`description-layout.ts`) · **운영 알람**(`src/lib/alerts.ts` — Slack·Resend, provider quota/auth 실패·Toss 이상) + 분석 이벤트 wiring | tsc·eslint·build, 신규 단위 테스트 17건. **로그인 화면 런타임·알람 실발송은 미검증** |
 | 11-21 | `14f1a27` | `engines.node` 26.x 정렬 | CI success, prod READY |
+| 12-17 | `8e3818e` (feat/cost-priority-models) | LLM 기본 모델 비용 우선 전환 | 실 API 스모크, prod 실생성은 12-29 확인 |
+| 12-28 | `d432e2f` (feat/nano-banana-3) | 이미지 모델 `gemini-nano-banana-3` 교체 | preview 썸네일·AI Fitting, prod 썸네일 200 |
+| 12-28 | `ac0661e` (fix/image-resolution) | 플랜별 해상도 실출력 · DB 에 실제 크기 기록 | preview·prod 파일 실측 |
+| 12-28 | `b66d1d7` (feat/thumbnail-resolution-choice) | 기본 2K·4K 선택제, 요청당 장수 제한 | preview API·화면, prod 화면 4K 4장 |
+| 12-29 | `7d2445f` (feat/free-signup-credits) | 무료 가입 크레딧 4 · 마이그레이션 025 | 로컬 PostgreSQL, prod 신규 가입 |
+| 12-29 | `ceeb37c` (fix/free-plan-blocked) | 무료 회원 생성 전면 차단 버그 수정 | 회귀 테스트, preview·prod 무료 계정으로 스튜디오·간편 생성 |
+| 12-29 | `d0d79c6` · `7f94fb3` | 모델 표기 · 약관 · 개인정보처리방침 정정 | prod 화면 |
 
-마지막 상태 (2026-12-15): **`main = 14f1a27`, prod 배포 READY, CI success.** 남은 일은 §4.
+마지막 상태 (2026-12-29): **`main = 7f94fb3`, prod 배포 완료, CI success.** 남은 일은 §4.
