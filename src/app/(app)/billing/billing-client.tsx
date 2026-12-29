@@ -10,6 +10,7 @@ import {
   PLAN_DISPLAY_NAMES,
   TOPUP_PRICES,
   TOPUP_CREDITS,
+  FREE_PLAN_COPY,
   formatKRW,
   type Plan,
   type TopupPack,
@@ -40,7 +41,7 @@ const PLANS: PlanRow[] = [
     credits: PLAN_CREDITS.free,
     period: '월',
     features: [
-      '가입 시 3 크레딧 제공',
+      FREE_PLAN_COPY,
       '간편 모드 전용',
       '1K 해상도',
       '생성 내역 7일 보관',
