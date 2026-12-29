@@ -24,6 +24,7 @@ import type { JSONValue, LanguageModel, LanguageModelMiddleware } from 'ai'
 import type { AITask, AIProvider, ModelSpec } from './types'
 
 // ─── 기본값 (env 미설정 시 fallback) ────────────────────────────────────────
+// 모델을 바꾸면 스튜디오 화면 하단의 "Text & Vision" 표기도 함께 고칠 것.
 // 2026-12 비용 우선 조합. 이전 기본값(claude-sonnet-4-5 · gemini-2.5-flash/pro)은
 // 각각 2026-11-30(Anthropic API) · 2026-12-01(Gemini API)에 지원 종료됐다.
 
@@ -105,7 +106,7 @@ function parseSpec(spec: ModelSpec): { provider: AIProvider; modelId: string } {
   const modelId = rest.join(':') // 콜론이 모델명에 포함될 수도 있음 (예: openrouter)
   if (!provider || !modelId) {
     throw new Error(
-      `Invalid ModelSpec "${spec}". 형식: "provider:model-id" (예: "anthropic:claude-sonnet-4-5")`
+      `Invalid ModelSpec "${spec}". 형식: "provider:model-id" (예: "anthropic:claude-haiku-5-5")`
     )
   }
   if (provider !== 'anthropic' && provider !== 'google' && provider !== 'local') {

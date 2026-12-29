@@ -1184,7 +1184,7 @@ function StudioPageInner() {
           <div className="pt-6 grid md:grid-cols-3 gap-4" style={{ borderTop: '1px solid #2a2a2a' }}>
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4b4b4d] mb-1">Text &amp; Vision</div>
-              <div className="text-[14px] font-semibold text-white">Claude Sonnet 4.5</div>
+              <div className="text-[14px] font-semibold text-white">Claude Haiku 5.5 · Gemini 3.5 Flash-Lite</div>
             </div>
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4b4b4d] mb-1">Image Generation</div>
